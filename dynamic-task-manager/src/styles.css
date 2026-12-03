@@ -1648,3 +1648,287 @@ select:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* =========================================
+   REDESIGNED TASK CARD
+========================================= */
+
+.task-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: var(--transition);
+}
+
+.task-card:hover {
+  background: var(--surface-secondary);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+/* Main task content */
+
+.task-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.task-title-row h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.task-description {
+  margin: 7px 0 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Category badges */
+
+.category-badge {
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.category-badge.work {
+  color: #3978e8;
+  background: #edf3ff;
+}
+
+.category-badge.personal {
+  color: #ce8841;
+  background: #fff3e9;
+}
+
+.category-badge.study {
+  color: #8968ca;
+  background: #f2edff;
+}
+
+.category-badge.projects {
+  color: #168b78;
+  background: #e7f7f3;
+}
+
+.category-badge.general {
+  color: var(--text-secondary);
+  background: var(--surface-hover);
+}
+
+[data-theme="dark"] .category-badge.projects {
+  color: #55cbb2;
+  background: rgba(22, 139, 120, 0.16);
+}
+
+[data-theme="dark"] .category-badge.general {
+  color: var(--text-secondary);
+  background: var(--surface-hover);
+}
+
+/* Attachments */
+
+.task-attachments {
+  margin: 12px 0;
+}
+
+.task-attachments .attachment-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.task-attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.task-attachment-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 220px;
+  padding: 7px 9px;
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 11px;
+  transition: var(--transition);
+}
+
+.task-attachment-chip:hover {
+  color: var(--primary);
+  background: var(--surface-hover);
+  border-color: var(--primary);
+}
+
+.task-attachment-chip .attachment-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Task metadata */
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 13px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.task-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.task-meta .meta-date.overdue {
+  color: var(--danger);
+}
+
+.meta-divider {
+  color: var(--text-muted);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+.status-done .status-dot {
+  background: var(--success);
+}
+
+.overdue-tag {
+  padding: 3px 7px;
+  color: var(--danger);
+  background: rgba(228, 94, 94, 0.12);
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* Action buttons */
+
+.task-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  transition: var(--transition);
+}
+
+.icon-button:hover {
+  color: var(--primary);
+  background: var(--surface-hover);
+}
+
+.icon-button.delete-button:hover {
+  color: var(--danger);
+  background: rgba(228, 94, 94, 0.12);
+}
+
+.icon-button.pdf-button:hover {
+  color: #3978e8;
+}
+
+/* Completed task */
+
+.task-card.completed .task-title-row h3 {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.task-card.completed .task-description {
+  opacity: 0.65;
+}
+
+/* Overdue task */
+
+.task-card.is-overdue {
+  border-left: 3px solid var(--danger);
+}
+
+/* Mobile layout */
+
+@media (max-width: 640px) {
+  .task-card {
+    gap: 9px;
+    padding: 14px 11px;
+  }
+
+  .task-title-row h3 {
+    font-size: 13px;
+  }
+
+  .task-description {
+    font-size: 11px;
+  }
+
+  .task-actions {
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .task-actions .icon-button {
+    width: 30px;
+    height: 30px;
+  }
+
+  .task-meta {
+    gap: 8px;
+    font-size: 10px;
+  }
+
+  .task-attachment-chip {
+    max-width: 180px;
+  }
+}

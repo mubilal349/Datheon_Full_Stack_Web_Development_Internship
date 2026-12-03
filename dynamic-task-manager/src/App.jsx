@@ -16,6 +16,7 @@ import useTheme from "./hooks/useTheme";
 
 import { filterTasks } from "./utils/taskHelpers";
 import { getTodayLabel } from "./utils/dateUtils";
+import { generateTaskPDF } from "./utils/generateTaskPDF";
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
@@ -67,10 +68,20 @@ export default function App() {
 
   // Submit create/update form
   function handleFormSubmit(values) {
+    let savedTask;
+
     if (editingTask) {
-      updateTask(editingTask.id, values);
+      savedTask = updateTask(editingTask.id, values);
     } else {
-      addTask(values);
+      savedTask = addTask(values);
+    }
+
+    // Generate PDF only after successful localStorage save
+    if (savedTask) {
+      generateTaskPDF(savedTask);
+    } else {
+      window.alert("Unable to save task. Please try again.");
+      return;
     }
 
     handleCloseForm();

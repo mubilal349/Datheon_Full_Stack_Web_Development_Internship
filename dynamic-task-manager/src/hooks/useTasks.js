@@ -9,7 +9,7 @@ const MAX_TOTAL_ATTACHMENT_SIZE = 3 * 1024 * 1024; // 3 MB
 export default function useTasks() {
   const [tasks, setTasks] = useState(loadTasks);
 
-  // Save tasks automatically
+  // Save other task changes automatically
   useEffect(() => {
     const saved = saveTasks(tasks);
 
@@ -22,32 +22,59 @@ export default function useTasks() {
   function addTask(values) {
     const newTask = createTask(values);
 
-    setTasks((currentTasks) => {
-      const minimumOrder = currentTasks.length
-        ? Math.min(0, ...currentTasks.map((task) => task.order ?? 0))
-        : 0;
+    const minimumOrder = tasks.length
+      ? Math.min(0, ...tasks.map((task) => task.order ?? 0))
+      : 0;
 
-      newTask.order = minimumOrder - 1;
+    newTask.order = minimumOrder - 1;
 
-      return [newTask, ...currentTasks];
-    });
+    const updatedTasks = [newTask, ...tasks];
+
+    // Save before generating PDF
+    const saved = saveTasks(updatedTasks);
+
+    if (!saved) {
+      console.error("Unable to save new task.");
+      return null;
+    }
+
+    setTasks(updatedTasks);
+
+    return newTask;
   }
 
   // UPDATE TASK
   function updateTask(id, values) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              ...values,
-              id: task.id,
-              createdAt: task.createdAt,
-              updatedAt: new Date().toISOString(),
-            }
-          : task,
-      ),
+    const existingTask = tasks.find((task) => task.id === id);
+
+    if (!existingTask) {
+      console.error("Task not found.");
+      return null;
+    }
+
+    const updatedTask = {
+      ...existingTask,
+      ...values,
+      id: existingTask.id,
+      createdAt: existingTask.createdAt,
+      updatedAt: new Date().toISOString(),
+    };
+
+    const updatedTasks = tasks.map((task) =>
+      task.id === id ? updatedTask : task,
     );
+
+    // Save before generating PDF
+    const saved = saveTasks(updatedTasks);
+
+    if (!saved) {
+      console.error("Unable to update task.");
+      return null;
+    }
+
+    setTasks(updatedTasks);
+
+    return updatedTask;
   }
 
   // DELETE TASK
@@ -82,7 +109,6 @@ export default function useTasks() {
         throw new Error("Task not found.");
       }
 
-      // Check total attachment size across all tasks
       const currentSize = tasks.reduce(
         (total, task) =>
           total +
@@ -97,7 +123,6 @@ export default function useTasks() {
         throw new Error("Total attachment storage limit of 3 MB exceeded.");
       }
 
-      // Validate and convert file to Base64
       const attachment = await prepareAttachment(file);
 
       setTasks((currentTasks) =>
