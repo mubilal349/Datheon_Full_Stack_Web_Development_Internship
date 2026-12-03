@@ -18,6 +18,8 @@ import { filterTasks } from "./utils/taskHelpers";
 import { getTodayLabel } from "./utils/dateUtils";
 import { generateTaskPDF } from "./utils/generateTaskPDF";
 
+import BackToTop from "./components/BackToTop";
+
 export default function App() {
   const { theme, toggleTheme } = useTheme();
 
@@ -249,6 +251,9 @@ export default function App() {
           Built with React.js
         </footer>
       </DashboardLayout>
+
+      {/* Global Back To Top */}
+      <BackToTop />
 
       {/* Create/Edit Modal */}
       <TaskForm
