@@ -23,6 +23,9 @@ export function createTask(values) {
 
     dueDate: values.dueDate || "",
 
+    // File attachments
+    attachments: values.attachments || [],
+
     completed: false,
 
     createdAt: new Date().toISOString(),
@@ -44,7 +47,6 @@ export function filterTasks(
 
   return [...tasks]
     .filter((task) => {
-      // Status filtering
       if (status === "active" && task.completed) {
         return false;
       }
@@ -53,12 +55,10 @@ export function filterTasks(
         return false;
       }
 
-      // Category filtering
       if (category !== "all" && task.category !== category) {
         return false;
       }
 
-      // Search filtering
       if (query) {
         const searchableText =
           `${task.title} ${task.description || ""}`.toLowerCase();

@@ -9,9 +9,19 @@ import {
   MAX_DESCRIPTION_LENGTH,
 } from "../../constants/taskConstants";
 
-export default function TaskForm({ isOpen, onClose, onSubmit, editingTask }) {
+import FileUpload from "./FileUpload";
+
+export default function TaskForm({
+  isOpen,
+  onClose,
+  onSubmit,
+  editingTask,
+  addAttachment,
+  removeAttachment,
+}) {
   const [form, setForm] = useState(EMPTY_TASK_FORM);
   const [error, setError] = useState("");
+  const [pendingAttachments, setPendingAttachments] = useState([]);
 
   useEffect(() => {
     if (editingTask) {
@@ -25,6 +35,7 @@ export default function TaskForm({ isOpen, onClose, onSubmit, editingTask }) {
       setForm(EMPTY_TASK_FORM);
     }
 
+    setPendingAttachments([]);
     setError("");
   }, [editingTask, isOpen]);
 
@@ -68,6 +79,13 @@ export default function TaskForm({ isOpen, onClose, onSubmit, editingTask }) {
       description: form.description.trim(),
       category: form.category,
       dueDate: form.dueDate,
+
+      // Attachments selected before task creation
+      ...(editingTask
+        ? {}
+        : {
+            attachments: pendingAttachments,
+          }),
     });
   }
 
@@ -154,6 +172,18 @@ export default function TaskForm({ isOpen, onClose, onSubmit, editingTask }) {
               />
             </label>
           </div>
+
+          {/* FILE ATTACHMENTS */}
+          <FileUpload
+            taskId={editingTask?.id}
+            attachments={
+              editingTask ? editingTask.attachments || [] : pendingAttachments
+            }
+            onAddAttachment={addAttachment}
+            onRemoveAttachment={removeAttachment}
+            pendingMode={!editingTask}
+            onPendingAttachmentsChange={setPendingAttachments}
+          />
 
           {error && (
             <p className="form-error" role="alert">

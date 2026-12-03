@@ -20,8 +20,16 @@ import { getTodayLabel } from "./utils/dateUtils";
 export default function App() {
   const { theme, toggleTheme } = useTheme();
 
-  const { tasks, addTask, updateTask, deleteTask, toggleTask, reorderTasks } =
-    useTasks();
+  const {
+    tasks,
+    addTask,
+    updateTask,
+    deleteTask,
+    toggleTask,
+    reorderTasks,
+    addAttachment,
+    removeAttachment,
+  } = useTasks();
 
   // Filter states
   const [status, setStatus] = useState("all");
@@ -237,6 +245,8 @@ export default function App() {
         onClose={handleCloseForm}
         onSubmit={handleFormSubmit}
         editingTask={editingTask}
+        addAttachment={addAttachment}
+        removeAttachment={removeAttachment}
       />
     </>
   );
