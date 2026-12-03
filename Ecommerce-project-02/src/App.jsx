@@ -20,6 +20,9 @@ import ProductSort from "./components/products/ProductSort";
 import ThemeToggle from "./components/layout/ThemeToggle";
 import BackToTop from "./components/BackToTop";
 
+import CartButton from "./components/cart/CartButton";
+import CartDrawer from "./components/cart/CartDrawer";
+
 import { filterAndSortProducts } from "./utils/productHelpers";
 
 function App() {
@@ -81,6 +84,8 @@ function App() {
         </nav>
 
         <div className="store-header-actions">
+          <CartButton />
+
           <ThemeToggle />
 
           <a href="#products" className="header-shop-button">
@@ -320,6 +325,12 @@ function App() {
 
         <span>© {new Date().getFullYear()} NOVA MARKET. Demo Store.</span>
       </footer>
+
+      {/* GLOBAL SHOPPING CART */}
+      <CartDrawer />
+
+      {/* GLOBAL BACK TO TOP */}
+      <BackToTop />
 
       {/* Global Back To Top */}
       <BackToTop />

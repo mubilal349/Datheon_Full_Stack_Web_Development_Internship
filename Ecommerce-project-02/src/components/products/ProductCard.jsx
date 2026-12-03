@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Star, Package } from "lucide-react";
+
+import { Star, Package, ShoppingCart, Check } from "lucide-react";
 
 import { formatCurrency } from "../../utils/formatCurrency";
+import { useCart } from "../../context/CartContext";
 
 function formatCategory(category) {
   if (!category) return "General";
@@ -25,13 +27,21 @@ function formatCategory(category) {
 
 export default function ProductCard({ product }) {
   const [imageError, setImageError] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+
+  const { addToCart } = useCart();
 
   const rating = product.rating?.rate;
   const ratingCount = product.rating?.count ?? 0;
 
+  function handleAddToCart() {
+    addToCart(product);
+    setJustAdded(true);
+  }
+
   return (
     <article className="product-card">
-      {/* Product Image */}
+      {/* PRODUCT IMAGE */}
       <div className="product-image-wrapper">
         {!imageError ? (
           <img
@@ -53,7 +63,7 @@ export default function ProductCard({ product }) {
         </span>
       </div>
 
-      {/* Product Details */}
+      {/* PRODUCT INFORMATION */}
       <div className="product-info">
         <p className="product-category">{formatCategory(product.category)}</p>
 
@@ -63,7 +73,7 @@ export default function ProductCard({ product }) {
 
         <p className="product-description">{product.description}</p>
 
-        {/* Product Rating */}
+        {/* RATING */}
         <div className="product-rating">
           <Star size={15} fill="currentColor" />
 
@@ -74,16 +84,34 @@ export default function ProductCard({ product }) {
           <span>({ratingCount} reviews)</span>
         </div>
 
-        {/* Product Price */}
+        {/* PRICE AND ADD TO CART */}
         <div className="product-bottom">
           <div>
             <span className="product-price-label">Price</span>
+
             <strong className="product-price">
               {formatCurrency(product.price)}
             </strong>
           </div>
 
-          <span className="product-id">#{product.id}</span>
+          <button
+            type="button"
+            className={`add-to-cart-button ${justAdded ? "added" : ""}`}
+            onClick={handleAddToCart}
+            aria-label={`Add ${product.title} to cart`}
+          >
+            {justAdded ? (
+              <>
+                <Check size={15} />
+                Added
+              </>
+            ) : (
+              <>
+                <ShoppingCart size={15} />
+                Add
+              </>
+            )}
+          </button>
         </div>
       </div>
     </article>
