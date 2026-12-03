@@ -27,6 +27,8 @@ import { generateTaskPDF } from "./utils/generateTaskPDF";
 
 import BackToTop from "./components/BackToTop";
 
+import ProtectedRoute from "./components/auth/ProtectedRoute";
+
 // =====================================
 // USER DASHBOARD
 // =====================================
@@ -322,25 +324,27 @@ function AppContent() {
   // Admin gets a separate dashboard.
   if (isAdmin) {
     return (
-      <AdminDashboard
-        key={user.id}
-        user={user}
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        onLogout={handleLogout}
-      />
+      <ProtectedRoute allowedRoles={["admin"]} fallback={<p>Access denied.</p>}>
+        <AdminDashboard
+          user={user}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onLogout={handleLogout}
+        />
+      </ProtectedRoute>
     );
   }
 
   // Normal registered user gets their own dashboard.
   return (
-    <UserDashboard
-      key={user.id}
-      user={user}
-      theme={theme}
-      toggleTheme={toggleTheme}
-      onLogout={handleLogout}
-    />
+    <ProtectedRoute allowedRoles={["user"]} fallback={<p>Access denied.</p>}>
+      <UserDashboard
+        user={user}
+        theme={theme}
+        toggleTheme={toggleTheme}
+        onLogout={handleLogout}
+      />
+    </ProtectedRoute>
   );
 }
 
