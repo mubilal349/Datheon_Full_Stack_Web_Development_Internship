@@ -1,26 +1,58 @@
 import { useEffect, useState } from "react";
 
-import { loadTasks, saveTasks } from "../utils/storage";
+import {
+  loadTasks,
+  saveTasks,
+  loadAllTasks,
+  saveAllTasks,
+} from "../utils/storage";
+
 import { createTask } from "../utils/taskHelpers";
 import { prepareAttachment } from "../utils/fileStorage";
 
-const MAX_TOTAL_ATTACHMENT_SIZE = 3 * 1024 * 1024; // 3 MB
+const MAX_TOTAL_ATTACHMENT_SIZE = 3 * 1024 * 1024;
 
-export default function useTasks() {
-  const [tasks, setTasks] = useState(loadTasks);
+export default function useTasks(userId, isAdmin = false) {
+  const [tasks, setTasks] = useState(() =>
+    isAdmin ? loadAllTasks() : loadTasks(userId),
+  );
 
-  // Save other task changes automatically
-  useEffect(() => {
-    const saved = saveTasks(tasks);
+  function saveCurrentTasks(updatedTasks) {
+    const saved = isAdmin
+      ? saveAllTasks(updatedTasks)
+      : saveTasks(updatedTasks, userId);
 
     if (!saved) {
-      console.error("Task changes could not be saved.");
+      console.error("Unable to persist task changes.");
+      return false;
     }
-  }, [tasks]);
 
-  // CREATE TASK
+    setTasks(updatedTasks);
+    return true;
+  }
+
+  // Keep localStorage synchronized with React state.
+  useEffect(() => {
+    if (isAdmin) {
+      saveAllTasks(tasks);
+    } else if (userId) {
+      saveTasks(tasks, userId);
+    }
+  }, [tasks, userId, isAdmin]);
+
+  // Create a task for the current user.
   function addTask(values) {
-    const newTask = createTask(values);
+    if (isAdmin || !userId) return null;
+
+    const newTask = {
+      ...createTask(values),
+      userId,
+      status: "in-progress",
+      completed: false,
+      completedAt: null,
+      submittedAt: null,
+      reviewComment: "",
+    };
 
     const minimumOrder = tasks.length
       ? Math.min(0, ...tasks.map((task) => task.order ?? 0))
@@ -30,25 +62,22 @@ export default function useTasks() {
 
     const updatedTasks = [newTask, ...tasks];
 
-    // Save before generating PDF
-    const saved = saveTasks(updatedTasks);
-
-    if (!saved) {
-      console.error("Unable to save new task.");
-      return null;
-    }
-
-    setTasks(updatedTasks);
-
-    return newTask;
+    return saveCurrentTasks(updatedTasks) ? newTask : null;
   }
 
-  // UPDATE TASK
+  // Edit a user's own task.
   function updateTask(id, values) {
+    if (isAdmin) return null;
+
     const existingTask = tasks.find((task) => task.id === id);
 
-    if (!existingTask) {
-      console.error("Task not found.");
+    if (
+      !existingTask ||
+      existingTask.userId !== userId ||
+      !["in-progress", "rejected"].includes(
+        existingTask.status || "in-progress",
+      )
+    ) {
       return null;
     }
 
@@ -56,6 +85,10 @@ export default function useTasks() {
       ...existingTask,
       ...values,
       id: existingTask.id,
+      userId: existingTask.userId,
+      status: existingTask.status || "in-progress",
+      completed: false,
+      completedAt: null,
       createdAt: existingTask.createdAt,
       updatedAt: new Date().toISOString(),
     };
@@ -64,56 +97,143 @@ export default function useTasks() {
       task.id === id ? updatedTask : task,
     );
 
-    // Save before generating PDF
-    const saved = saveTasks(updatedTasks);
+    return saveCurrentTasks(updatedTasks) ? updatedTask : null;
+  }
 
-    if (!saved) {
-      console.error("Unable to update task.");
-      return null;
+  // Delete a task owned by the current user.
+  function deleteTask(id) {
+    if (isAdmin) return false;
+
+    const existingTask = tasks.find((task) => task.id === id);
+
+    if (
+      !existingTask ||
+      existingTask.userId !== userId ||
+      !["in-progress", "rejected"].includes(
+        existingTask.status || "in-progress",
+      )
+    ) {
+      return false;
     }
 
-    setTasks(updatedTasks);
+    const updatedTasks = tasks.filter((task) => task.id !== id);
 
-    return updatedTask;
+    return saveCurrentTasks(updatedTasks);
   }
 
-  // DELETE TASK
-  function deleteTask(id) {
-    setTasks((currentTasks) => currentTasks.filter((task) => task.id !== id));
-  }
+  // Submit a new or rejected task for admin review.
+  function submitTask(id) {
+    if (isAdmin) return false;
 
-  // COMPLETE / REOPEN TASK
-  function toggleTask(id) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) => {
-        if (task.id !== id) return task;
+    const existingTask = tasks.find((task) => task.id === id);
 
-        const completed = !task.completed;
+    if (
+      !existingTask ||
+      existingTask.userId !== userId ||
+      !["in-progress", "rejected"].includes(
+        existingTask.status || "in-progress",
+      )
+    ) {
+      return false;
+    }
 
-        return {
-          ...task,
-          completed,
-          completedAt: completed ? new Date().toISOString() : null,
-          updatedAt: new Date().toISOString(),
-        };
-      }),
+    const updatedTasks = tasks.map((task) =>
+      task.id === id
+        ? {
+            ...task,
+            status: "under-review",
+            completed: false,
+            completedAt: null,
+            submittedAt: new Date().toISOString(),
+            reviewComment: "",
+            updatedAt: new Date().toISOString(),
+          }
+        : task,
     );
+
+    return saveCurrentTasks(updatedTasks);
   }
 
-  // ADD FILE ATTACHMENT
+  // Admin approves a submitted task.
+  function approveTask(id) {
+    if (!isAdmin) return false;
+
+    const existingTask = tasks.find((task) => task.id === id);
+
+    if (!existingTask || existingTask.status !== "under-review") {
+      return false;
+    }
+
+    const now = new Date().toISOString();
+
+    const updatedTasks = tasks.map((task) =>
+      task.id === id
+        ? {
+            ...task,
+            status: "approved",
+            completed: true,
+            completedAt: now,
+            reviewedAt: now,
+            reviewComment: "",
+            updatedAt: now,
+          }
+        : task,
+    );
+
+    return saveCurrentTasks(updatedTasks);
+  }
+
+  // Admin rejects a submitted task with feedback.
+  function rejectTask(id, comment) {
+    if (!isAdmin || !comment?.trim()) return false;
+
+    const existingTask = tasks.find((task) => task.id === id);
+
+    if (!existingTask || existingTask.status !== "under-review") {
+      return false;
+    }
+
+    const now = new Date().toISOString();
+
+    const updatedTasks = tasks.map((task) =>
+      task.id === id
+        ? {
+            ...task,
+            status: "rejected",
+            completed: false,
+            completedAt: null,
+            reviewedAt: now,
+            reviewComment: comment.trim(),
+            updatedAt: now,
+          }
+        : task,
+    );
+
+    return saveCurrentTasks(updatedTasks);
+  }
+
+  // Add an attachment to a user's task.
   async function addAttachment(taskId, file) {
     try {
-      const taskExists = tasks.some((task) => task.id === taskId);
+      if (isAdmin) {
+        throw new Error("Admin cannot upload user task attachments.");
+      }
 
-      if (!taskExists) {
-        throw new Error("Task not found.");
+      const task = tasks.find((item) => item.id === taskId);
+
+      if (
+        !task ||
+        task.userId !== userId ||
+        !["in-progress", "rejected"].includes(task.status || "in-progress")
+      ) {
+        throw new Error("This task cannot accept attachments.");
       }
 
       const currentSize = tasks.reduce(
-        (total, task) =>
+        (total, item) =>
           total +
-          (task.attachments || []).reduce(
-            (sum, attachment) => sum + attachment.size,
+          (item.attachments || []).reduce(
+            (sum, attachment) => sum + (attachment.size || 0),
             0,
           ),
         0,
@@ -125,17 +245,19 @@ export default function useTasks() {
 
       const attachment = await prepareAttachment(file);
 
-      setTasks((currentTasks) =>
-        currentTasks.map((task) =>
-          task.id === taskId
-            ? {
-                ...task,
-                attachments: [...(task.attachments || []), attachment],
-                updatedAt: new Date().toISOString(),
-              }
-            : task,
-        ),
+      const updatedTasks = tasks.map((item) =>
+        item.id === taskId
+          ? {
+              ...item,
+              attachments: [...(item.attachments || []), attachment],
+              updatedAt: new Date().toISOString(),
+            }
+          : item,
       );
+
+      if (!saveCurrentTasks(updatedTasks)) {
+        throw new Error("Unable to save attachment.");
+      }
 
       return { success: true, attachment };
     } catch (error) {
@@ -143,54 +265,71 @@ export default function useTasks() {
 
       return {
         success: false,
-        error: error.message,
+        error: error.message || "Attachment upload failed.",
       };
     }
   }
 
-  // REMOVE FILE ATTACHMENT
+  // Remove an attachment.
   function removeAttachment(taskId, attachmentId) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === taskId
-          ? {
-              ...task,
-              attachments: (task.attachments || []).filter(
-                (attachment) => attachment.id !== attachmentId,
-              ),
-              updatedAt: new Date().toISOString(),
-            }
-          : task,
-      ),
+    if (isAdmin) return false;
+
+    const task = tasks.find((item) => item.id === taskId);
+
+    if (
+      !task ||
+      task.userId !== userId ||
+      !["in-progress", "rejected"].includes(task.status || "in-progress")
+    ) {
+      return false;
+    }
+
+    const updatedTasks = tasks.map((item) =>
+      item.id === taskId
+        ? {
+            ...item,
+            attachments: (item.attachments || []).filter(
+              (attachment) => attachment.id !== attachmentId,
+            ),
+            updatedAt: new Date().toISOString(),
+          }
+        : item,
     );
+
+    return saveCurrentTasks(updatedTasks);
   }
 
-  // REORDER TASKS
+  // Reorder draggable tasks.
   function reorderTasks(draggedId, targetId) {
-    if (!draggedId || !targetId || draggedId === targetId) {
+    if (isAdmin || !draggedId || !targetId || draggedId === targetId) {
       return;
     }
 
-    setTasks((currentTasks) => {
-      const fromIndex = currentTasks.findIndex((task) => task.id === draggedId);
+    const draggedTask = tasks.find((task) => task.id === draggedId);
+    const targetTask = tasks.find((task) => task.id === targetId);
 
-      const toIndex = currentTasks.findIndex((task) => task.id === targetId);
+    const canMove = (task) =>
+      task &&
+      ["in-progress", "rejected"].includes(task.status || "in-progress");
 
-      if (fromIndex === -1 || toIndex === -1) {
-        return currentTasks;
-      }
+    if (!canMove(draggedTask) || !canMove(targetTask)) return;
 
-      const reordered = [...currentTasks];
+    const fromIndex = tasks.findIndex((task) => task.id === draggedId);
+    const toIndex = tasks.findIndex((task) => task.id === targetId);
 
-      const [movedTask] = reordered.splice(fromIndex, 1);
+    if (fromIndex === -1 || toIndex === -1) return;
 
-      reordered.splice(toIndex, 0, movedTask);
+    const reordered = [...tasks];
+    const [movedTask] = reordered.splice(fromIndex, 1);
 
-      return reordered.map((task, index) => ({
-        ...task,
-        order: index,
-      }));
-    });
+    reordered.splice(toIndex, 0, movedTask);
+
+    const updatedTasks = reordered.map((task, index) => ({
+      ...task,
+      order: index,
+    }));
+
+    saveCurrentTasks(updatedTasks);
   }
 
   return {
@@ -198,7 +337,9 @@ export default function useTasks() {
     addTask,
     updateTask,
     deleteTask,
-    toggleTask,
+    submitTask,
+    approveTask,
+    rejectTask,
     reorderTasks,
     addAttachment,
     removeAttachment,

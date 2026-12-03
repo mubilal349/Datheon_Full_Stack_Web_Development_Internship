@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { Plus, Sparkles } from "lucide-react";
+import { Plus, Sparkles, LogOut } from "lucide-react";
 
 import Header from "./components/layout/Header";
 import DashboardLayout from "./components/layout/DashboardLayout";
@@ -11,6 +11,13 @@ import TaskFilters from "./components/tasks/TaskFilters";
 import TaskList from "./components/tasks/TaskList";
 import TaskForm from "./components/tasks/TaskForm";
 
+import AdminDashboard from "./components/admin/AdminDashboard";
+
+import Login from "./components/auth/Login";
+import Register from "./components/auth/Register";
+
+import { AuthProvider, useAuth } from "./Context/AuthContext";
+
 import useTasks from "./hooks/useTasks";
 import useTheme from "./hooks/useTheme";
 
@@ -20,19 +27,21 @@ import { generateTaskPDF } from "./utils/generateTaskPDF";
 
 import BackToTop from "./components/BackToTop";
 
-export default function App() {
-  const { theme, toggleTheme } = useTheme();
+// =====================================
+// USER DASHBOARD
+// =====================================
 
+function UserDashboard({ user, theme, toggleTheme, onLogout }) {
   const {
     tasks,
     addTask,
     updateTask,
     deleteTask,
-    toggleTask,
+    submitTask,
     reorderTasks,
     addAttachment,
     removeAttachment,
-  } = useTasks();
+  } = useTasks(user.id);
 
   // Filter states
   const [status, setStatus] = useState("all");
@@ -47,7 +56,6 @@ export default function App() {
   const [draggedId, setDraggedId] = useState(null);
   const [dragOverId, setDragOverId] = useState(null);
 
-  // Filter visible tasks
   const visibleTasks = useMemo(() => {
     return filterTasks(tasks, {
       status,
@@ -56,19 +64,16 @@ export default function App() {
     });
   }, [tasks, status, category, search]);
 
-  // Open create form
   function handleCreate() {
     setEditingTask(null);
     setIsFormOpen(true);
   }
 
-  // Close form
   function handleCloseForm() {
     setIsFormOpen(false);
     setEditingTask(null);
   }
 
-  // Submit create/update form
   function handleFormSubmit(values) {
     let savedTask;
 
@@ -78,31 +83,31 @@ export default function App() {
       savedTask = addTask(values);
     }
 
-    // Generate PDF only after successful localStorage save
-    if (savedTask) {
-      generateTaskPDF(savedTask);
-    } else {
+    if (!savedTask) {
       window.alert("Unable to save task. Please try again.");
       return;
     }
 
+    generateTaskPDF(savedTask);
     handleCloseForm();
   }
 
-  // Edit task
   function handleEdit(task) {
     setEditingTask(task);
     setIsFormOpen(true);
   }
 
-  // Delete task
   function handleDelete(task) {
     const confirmed = window.confirm(
       `Are you sure you want to delete "${task.title}"?`,
     );
 
     if (confirmed) {
-      deleteTask(task.id);
+      const deleted = deleteTask(task.id);
+
+      if (!deleted) {
+        window.alert("Unable to delete this task.");
+      }
     }
   }
 
@@ -143,7 +148,6 @@ export default function App() {
     const sourceId = event.dataTransfer.getData("text/plain") || draggedId;
 
     if (sourceId && targetId && sourceId !== targetId) {
-      // Reorder only when the complete unfiltered task list is visible.
       const isFiltered =
         status !== "all" || category !== "all" || search.trim() !== "";
 
@@ -174,21 +178,32 @@ export default function App() {
           <div>
             <p className="eyebrow">{getTodayLabel().toUpperCase()}</p>
 
-            <h1>Good day. Let's get things done.</h1>
+            <h1>Good day, {user.name.split(" ")[0]}. Let's get things done.</h1>
 
             <p className="welcome-description">
               A little progress each day adds up to big results.
             </p>
           </div>
 
-          <button
-            type="button"
-            className="primary-button add-task-button"
-            onClick={handleCreate}
-          >
-            <Plus size={18} />
-            Add New Task
-          </button>
+          <div className="dashboard-header-actions">
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={onLogout}
+            >
+              <LogOut size={17} />
+              Logout
+            </button>
+
+            <button
+              type="button"
+              className="primary-button add-task-button"
+              onClick={handleCreate}
+            >
+              <Plus size={18} />
+              Add New Task
+            </button>
+          </div>
         </section>
 
         {/* Productivity Statistics */}
@@ -200,7 +215,6 @@ export default function App() {
             <div>
               <div className="section-title">
                 <h2>Your Tasks</h2>
-
                 <span className="task-count">{visibleTasks.length}</span>
               </div>
 
@@ -213,7 +227,7 @@ export default function App() {
             </span>
           </div>
 
-          {/* Search and Filters */}
+          {/* Filters */}
           <TaskFilters
             status={status}
             onStatusChange={setStatus}
@@ -228,7 +242,7 @@ export default function App() {
             tasks={visibleTasks}
             hasTasks={tasks.length > 0}
             onCreate={handleCreate}
-            onToggle={toggleTask}
+            onResubmit={submitTask}
             onEdit={handleEdit}
             onDelete={handleDelete}
             onDragStart={handleDragStart}
@@ -252,10 +266,9 @@ export default function App() {
         </footer>
       </DashboardLayout>
 
-      {/* Global Back To Top */}
       <BackToTop />
 
-      {/* Create/Edit Modal */}
+      {/* Create / Edit Modal */}
       <TaskForm
         isOpen={isFormOpen}
         onClose={handleCloseForm}
@@ -265,5 +278,80 @@ export default function App() {
         removeAttachment={removeAttachment}
       />
     </>
+  );
+}
+
+// =====================================
+// AUTHENTICATION AND APPLICATION ROUTING
+// =====================================
+
+function AppContent() {
+  const { user, isAdmin, logout } = useAuth();
+
+  // One shared theme state for the complete application.
+  const { theme, toggleTheme } = useTheme();
+
+  const [authPage, setAuthPage] = useState("login");
+
+  function handleLogout() {
+    logout();
+    setAuthPage("login");
+  }
+
+  // Show Login or Register when logged out.
+  if (!user) {
+    if (authPage === "register") {
+      return (
+        <Register
+          onLogin={() => setAuthPage("login")}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+      );
+    }
+
+    return (
+      <Login
+        onRegister={() => setAuthPage("register")}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
+  }
+
+  // Admin gets a separate dashboard.
+  if (isAdmin) {
+    return (
+      <AdminDashboard
+        key={user.id}
+        user={user}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
+  // Normal registered user gets their own dashboard.
+  return (
+    <UserDashboard
+      key={user.id}
+      user={user}
+      theme={theme}
+      toggleTheme={toggleTheme}
+      onLogout={handleLogout}
+    />
+  );
+}
+
+// =====================================
+// MAIN APP
+// =====================================
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
   );
 }

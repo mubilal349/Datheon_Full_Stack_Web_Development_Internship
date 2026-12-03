@@ -1,14 +1,16 @@
 import {
   CalendarDays,
   Check,
-  Pencil,
+  Edit,
   Trash2,
   GripVertical,
   Clock,
   Paperclip,
   FileText,
   FileDown,
-  ExternalLink,
+  Download,
+  Send,
+  RotateCcw,
 } from "lucide-react";
 
 import { formatDate, isOverdue } from "../../utils/dateUtils";
@@ -16,89 +18,136 @@ import { generateTaskPDF } from "../../utils/generateTaskPDF";
 
 export default function TaskCard({
   task,
-  onToggle,
+  onResubmit,
   onEdit,
   onDelete,
   onDragStart,
   onDragOver,
+  onDragLeave,
   onDrop,
+  onDragEnd,
+  isDragging,
+  isDragOver,
+  dragDisabled,
 }) {
-  const overdue = !task.completed && isOverdue(task);
-  const category = task.category || "General";
+  const status = task.status || (task.completed ? "approved" : "in-progress");
 
-  const categorySlug = category.toLowerCase().replace(/\s+/g, "-");
+  const isUnderReview = status === "under-review";
+  const isApproved = status === "approved";
+  const isRejected = status === "rejected";
 
-  const attachments = task.attachments || [];
+  const overdue = !isApproved && !isUnderReview && isOverdue(task);
+
+  const statusLabels = {
+    "in-progress": "In Progress",
+    "under-review": "Under Review",
+    approved: "Approved",
+    rejected: "Rejected",
+  };
+
+  const canEdit = status === "in-progress" || isRejected;
+  const canDelete = canEdit;
+  const canDrag = canEdit && !dragDisabled;
+
+  function handleSubmit() {
+    if (!onResubmit) return;
+
+    const message = isRejected
+      ? `Resubmit "${task.title}" for admin review?`
+      : `Submit "${task.title}" for admin review?`;
+
+    if (window.confirm(message)) {
+      onResubmit(task.id);
+    }
+  }
 
   return (
     <article
-      className={`task-card ${task.completed ? "completed" : ""} ${
-        overdue ? "is-overdue" : ""
-      }`}
-      draggable
-      onDragStart={(event) => onDragStart(event, task.id)}
-      onDragOver={onDragOver}
-      onDrop={(event) => onDrop(event, task.id)}
+      className={[
+        "task-card",
+        isApproved ? "completed" : "",
+        isUnderReview ? "status-review" : "",
+        isRejected ? "status-rejected" : "",
+        isDragging ? "is-dragging" : "",
+        isDragOver ? "is-drag-over" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      draggable={canDrag}
+      onDragStart={(event) => {
+        if (canDrag) {
+          onDragStart?.(event, task.id);
+        } else {
+          event.preventDefault();
+        }
+      }}
+      onDragOver={(event) => {
+        if (!dragDisabled && canDrag) {
+          onDragOver?.(event, task.id);
+        }
+      }}
+      onDragLeave={onDragLeave}
+      onDrop={(event) => onDrop?.(event, task.id)}
+      onDragEnd={onDragEnd}
     >
       {/* Drag Handle */}
-      <div className="drag-handle" title="Drag to reorder">
-        <GripVertical size={18} />
+      <div className="drag-handle">
+        <GripVertical size={19} />
       </div>
 
-      {/* Completion Checkbox */}
-      <button
-        type="button"
-        className={`task-checkbox ${task.completed ? "checked" : ""}`}
-        onClick={() => onToggle(task.id)}
-        aria-label={task.completed ? "Mark as active" : "Mark as completed"}
-        aria-pressed={task.completed}
+      {/* Approval Status Indicator */}
+      <div
+        className={`task-checkbox ${
+          isApproved ? "checked" : ""
+        } ${isUnderReview ? "reviewing" : ""}`}
+        aria-label={`Task status: ${statusLabels[status] || status}`}
+        title={statusLabels[status] || status}
       >
-        {task.completed && <Check size={14} strokeWidth={3} />}
-      </button>
+        {isApproved && <Check size={14} />}
+        {isUnderReview && <Clock size={14} />}
+      </div>
 
-      {/* Task Information */}
+      {/* Task Details */}
       <div className="task-details">
-        {/* Title and Category */}
         <div className="task-title-row">
           <h3>{task.title}</h3>
 
-          <span className={`category-badge ${categorySlug}`}>{category}</span>
+          <span
+            className={`category-badge ${task.category?.toLowerCase() || ""}`}
+          >
+            {task.category}
+          </span>
         </div>
 
-        {/* Description */}
         {task.description && (
           <p className="task-description">{task.description}</p>
         )}
 
         {/* Attachments */}
-        {attachments.length > 0 && (
+        {task.attachments?.length > 0 && (
           <div className="task-attachments">
             <div className="attachment-heading">
-              <Paperclip size={13} />
-
-              <span>
-                {attachments.length}{" "}
-                {attachments.length === 1 ? "Attachment" : "Attachments"}
-              </span>
+              <Paperclip size={15} />
+              <span>Attachments ({task.attachments.length})</span>
             </div>
 
-            <div className="task-attachment-list">
-              {attachments.map((file, index) => (
+            <div className="attachment-list">
+              {task.attachments.map((file, index) => (
                 <a
                   key={file.id || index}
                   href={file.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="task-attachment-chip"
+                  className="attachment-link"
                   title={file.name || "Open attachment"}
                 >
-                  <FileText size={14} />
+                  <FileText size={16} />
 
                   <span className="attachment-name">
                     {file.name || "Unnamed file"}
                   </span>
 
-                  <ExternalLink size={12} />
+                  <Download size={14} />
                 </a>
               ))}
             </div>
@@ -107,26 +156,33 @@ export default function TaskCard({
 
         {/* Due Date and Status */}
         <div className="task-meta">
-          <span className={`meta-date ${overdue ? "overdue" : ""}`}>
+          <span className={overdue ? "overdue" : ""}>
             {overdue ? <Clock size={14} /> : <CalendarDays size={14} />}
 
             {formatDate(task.dueDate)}
+
+            {overdue && " · Overdue"}
           </span>
 
-          <span className="meta-divider">•</span>
-
-          <span
-            className={`status-pill ${
-              task.completed ? "status-done" : "status-active"
-            }`}
-          >
-            <span className="status-dot" />
-
-            {task.completed ? "Completed" : "In progress"}
+          <span className={`task-status status-${status}`}>
+            {statusLabels[status] || "In Progress"}
           </span>
-
-          {overdue && <span className="overdue-tag">Overdue</span>}
         </div>
+
+        {/* Admin Feedback */}
+        {isRejected && task.reviewComment && (
+          <div className="task-review-feedback">
+            <strong>Admin feedback:</strong>
+            <p>{task.reviewComment}</p>
+          </div>
+        )}
+
+        {/* Submission Date */}
+        {task.submittedAt && (
+          <p className="task-submission-date">
+            Submitted: {formatDate(task.submittedAt)}
+          </p>
+        )}
       </div>
 
       {/* Task Actions */}
@@ -135,31 +191,59 @@ export default function TaskCard({
           type="button"
           className="icon-button pdf-button"
           onClick={() => generateTaskPDF(task)}
-          title="Export PDF"
           aria-label="Export task as PDF"
+          title="Export PDF"
         >
           <FileDown size={17} />
         </button>
 
-        <button
-          type="button"
-          className="icon-button edit-button"
-          onClick={() => onEdit(task)}
-          title="Edit task"
-          aria-label="Edit task"
-        >
-          <Pencil size={17} />
-        </button>
+        {canEdit && (
+          <button
+            type="button"
+            className="icon-button"
+            onClick={() => onEdit?.(task)}
+            aria-label="Edit task"
+            title="Edit task"
+          >
+            <Edit size={17} />
+          </button>
+        )}
 
-        <button
-          type="button"
-          className="icon-button delete-button"
-          onClick={() => onDelete(task)}
-          title="Delete task"
-          aria-label="Delete task"
-        >
-          <Trash2 size={17} />
-        </button>
+        {canDelete && (
+          <button
+            type="button"
+            className="icon-button delete-button"
+            onClick={() => onDelete?.(task)}
+            aria-label="Delete task"
+            title="Delete task"
+          >
+            <Trash2 size={17} />
+          </button>
+        )}
+
+        {status === "in-progress" && (
+          <button
+            type="button"
+            className="icon-button submit-task-button"
+            onClick={handleSubmit}
+            aria-label="Submit task for review"
+            title="Submit for review"
+          >
+            <Send size={17} />
+          </button>
+        )}
+
+        {isRejected && (
+          <button
+            type="button"
+            className="icon-button resubmit-button"
+            onClick={handleSubmit}
+            aria-label="Resubmit rejected task"
+            title="Resubmit task"
+          >
+            <RotateCcw size={17} />
+          </button>
+        )}
       </div>
     </article>
   );

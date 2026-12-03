@@ -6,6 +6,7 @@ export default function TaskList({
   hasTasks,
   onCreate,
   onToggle,
+  onResubmit,
   onEdit,
   onDelete,
   onDragStart,
@@ -31,6 +32,7 @@ export default function TaskList({
           key={task.id}
           task={task}
           onToggle={onToggle}
+          onResubmit={onResubmit}
           onEdit={onEdit}
           onDelete={onDelete}
           onDragStart={onDragStart}
