@@ -1,39 +1,104 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap");
 
 /* =========================================
-   1. GLOBAL VARIABLES
+   1. THEME VARIABLES
 ========================================= */
 
 :root {
   font-family: "DM Sans", sans-serif;
-
-  color: #172033;
-  background: #f5f7fb;
+  color-scheme: light;
 
   --primary: #3978e8;
   --primary-dark: #2864d2;
 
+  --background: #f5f7fb;
+  --surface: #ffffff;
+  --surface-secondary: #f8faff;
+  --surface-hover: #edf3ff;
+
   --text-primary: #172033;
   --text-secondary: #7b8496;
+  --text-muted: #a0a7b3;
 
   --border: #e8ebf1;
-  --surface: #ffffff;
-  --background: #f5f7fb;
+  --border-strong: #dce2eb;
 
   --success: #20a779;
   --danger: #e45e5e;
+  --warning: #e99a39;
+
+  --input-bg: #ffffff;
+  --input-text: #263247;
 
   --shadow: 0 5px 20px rgba(30, 49, 80, 0.04);
+  --modal-overlay: rgba(23, 32, 51, 0.55);
+
+  --transition: 0.25s ease;
 }
+
+/* =========================================
+   2. DARK THEME
+========================================= */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --primary: #75a3ff;
+  --primary-dark: #5688ec;
+
+  --background: #101522;
+  --surface: #171f2e;
+  --surface-secondary: #1d2738;
+  --surface-hover: #263247;
+
+  --text-primary: #edf2fa;
+  --text-secondary: #a3afc2;
+  --text-muted: #77849a;
+
+  --border: #2a3548;
+  --border-strong: #3a465b;
+
+  --success: #35c596;
+  --danger: #ff7373;
+  --warning: #f2ae60;
+
+  --input-bg: #1d2738;
+  --input-text: #edf2fa;
+
+  --shadow: 0 5px 25px rgba(0, 0, 0, 0.18);
+  --modal-overlay: rgba(0, 0, 0, 0.72);
+}
+
+/* =========================================
+   3. GLOBAL RESET
+========================================= */
 
 * {
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
+}
+
 body {
-  margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  margin: 0;
+
+  color: var(--text-primary);
+  background: var(--background);
+
+  transition:
+    background-color var(--transition),
+    color var(--transition);
 }
 
 button,
@@ -55,25 +120,56 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+::selection {
+  color: white;
+  background: var(--primary);
+}
+
 /* =========================================
-   2. HEADER
+   4. GLOBAL THEME TRANSITIONS
+========================================= */
+
+.topbar,
+.stats-card,
+.tasks-section,
+.task-card,
+.task-modal,
+.task-form input,
+.task-form textarea,
+.task-form select,
+.search-box,
+.category-select,
+.theme-toggle,
+.secondary-button {
+  transition:
+    background-color var(--transition),
+    color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+/* =========================================
+   5. HEADER
 ========================================= */
 
 .topbar {
   height: 72px;
+
   background: var(--surface);
   border-bottom: 1px solid var(--border);
 }
 
 .topbar-inner {
-  max-width: 1160px;
-  height: 100%;
-  padding: 0 25px;
-  margin: auto;
-
   display: flex;
   align-items: center;
   justify-content: space-between;
+
+  width: 100%;
+  max-width: 1160px;
+  height: 100%;
+
+  padding: 0 25px;
+  margin: auto;
 }
 
 .brand {
@@ -90,20 +186,26 @@ select:focus-visible {
 }
 
 .brand-icon {
-  width: 38px;
-  height: 38px;
-
   display: grid;
   place-items: center;
 
+  width: 38px;
+  height: 38px;
+
   color: var(--primary);
-  background: #edf3ff;
+  background: var(--surface-hover);
 
   border-radius: 11px;
 }
 
 .brand-dot {
   color: var(--primary);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
 }
 
 .storage-status {
@@ -124,13 +226,50 @@ select:focus-visible {
 }
 
 /* =========================================
-   3. DASHBOARD LAYOUT
+   6. THEME TOGGLE
+========================================= */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 38px;
+  padding: 0 12px;
+
+  color: var(--text-secondary);
+  background: var(--surface-secondary);
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  transition: var(--transition);
+}
+
+.theme-toggle:hover {
+  color: var(--primary);
+  background: var(--surface-hover);
+  border-color: var(--primary);
+}
+
+.theme-toggle svg {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   7. DASHBOARD LAYOUT
 ========================================= */
 
 .dashboard-container {
+  width: 100%;
   max-width: 1160px;
-  margin: auto;
+
   padding: 45px 25px 25px;
+  margin: auto;
 }
 
 .welcome-section {
@@ -145,7 +284,7 @@ select:focus-visible {
 .eyebrow {
   margin: 0 0 10px;
 
-  color: #8b94a5;
+  color: var(--text-muted);
 
   font-size: 10px;
   font-weight: 700;
@@ -154,6 +293,8 @@ select:focus-visible {
 
 .welcome-section h1 {
   margin: 0 0 8px;
+
+  color: var(--text-primary);
 
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: clamp(25px, 3vw, 34px);
@@ -169,7 +310,7 @@ select:focus-visible {
 }
 
 /* =========================================
-   4. BUTTONS
+   8. BUTTONS
 ========================================= */
 
 .primary-button,
@@ -181,34 +322,35 @@ select:focus-visible {
 
   padding: 11px 16px;
 
-  border: none;
+  border: 1px solid transparent;
   border-radius: 9px;
 
   font-size: 13px;
   font-weight: 700;
 
-  transition: 0.2s ease;
+  transition: var(--transition);
 }
 
 .primary-button {
-  color: #fff;
-  background: var(--primary);
+  color: #ffffff;
+  background: var(--primary-dark);
 
   box-shadow: 0 5px 13px rgba(57, 120, 232, 0.17);
 }
 
 .primary-button:hover {
-  background: var(--primary-dark);
+  background: var(--primary);
   transform: translateY(-1px);
 }
 
 .secondary-button {
-  color: #667186;
-  background: #f1f3f7;
+  color: var(--text-primary);
+  background: var(--surface-hover);
+  border-color: var(--border);
 }
 
 .secondary-button:hover {
-  background: #e8ebf1;
+  background: var(--border);
 }
 
 .add-task-button {
@@ -216,7 +358,7 @@ select:focus-visible {
 }
 
 /* =========================================
-   5. STATISTICS CARDS
+   9. STATISTICS DASHBOARD
 ========================================= */
 
 .stats-grid {
@@ -242,11 +384,12 @@ select:focus-visible {
 }
 
 .stats-icon {
-  width: 43px;
-  height: 43px;
-
   display: grid;
   place-items: center;
+
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
 
   border-radius: 12px;
 }
@@ -271,6 +414,26 @@ select:focus-visible {
   background: #f3efff;
 }
 
+[data-theme="dark"] .stats-icon.blue {
+  color: #8db4ff;
+  background: rgba(57, 120, 232, 0.15);
+}
+
+[data-theme="dark"] .stats-icon.orange {
+  color: #f2b776;
+  background: rgba(233, 154, 57, 0.15);
+}
+
+[data-theme="dark"] .stats-icon.green {
+  color: #35c596;
+  background: rgba(32, 167, 121, 0.15);
+}
+
+[data-theme="dark"] .stats-icon.purple {
+  color: #b39aef;
+  background: rgba(137, 104, 208, 0.15);
+}
+
 .stats-content p {
   margin: 0 0 5px;
 
@@ -281,13 +444,15 @@ select:focus-visible {
 .stats-content h3 {
   margin: 0;
 
+  color: var(--text-primary);
+
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 23px;
   font-weight: 700;
 }
 
 /* =========================================
-   6. TASK SECTION
+   10. TASK SECTION
 ========================================= */
 
 .tasks-section {
@@ -319,6 +484,8 @@ select:focus-visible {
 .section-title h2 {
   margin: 0;
 
+  color: var(--text-primary);
+
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 19px;
 }
@@ -334,7 +501,7 @@ select:focus-visible {
   padding: 4px 9px;
 
   color: var(--primary);
-  background: #edf3ff;
+  background: var(--surface-hover);
 
   border-radius: 20px;
 
@@ -358,8 +525,13 @@ select:focus-visible {
   font-weight: 700;
 }
 
+[data-theme="dark"] .focus-badge {
+  color: #bca5ff;
+  background: rgba(137, 104, 208, 0.16);
+}
+
 /* =========================================
-   7. TASK FILTERS
+   11. TASK FILTERS
 ========================================= */
 
 .task-toolbar {
@@ -369,7 +541,7 @@ select:focus-visible {
   gap: 15px;
 
   padding-bottom: 17px;
-  border-bottom: 1px solid #eff1f5;
+  border-bottom: 1px solid var(--border);
 }
 
 .filter-tabs {
@@ -380,7 +552,7 @@ select:focus-visible {
 .filter-tab {
   padding: 9px 12px;
 
-  color: #8992a3;
+  color: var(--text-secondary);
   background: transparent;
 
   border: none;
@@ -391,18 +563,20 @@ select:focus-visible {
 }
 
 .filter-tab:hover {
-  background: #f5f7fa;
+  background: var(--surface-hover);
 }
 
 .filter-tab.active {
   color: var(--primary);
-  background: #edf3ff;
+  background: var(--surface-hover);
 }
 
 .toolbar-controls {
   display: flex;
   gap: 9px;
 }
+
+/* Search */
 
 .search-box {
   display: flex;
@@ -412,7 +586,8 @@ select:focus-visible {
   height: 38px;
   padding: 0 11px;
 
-  color: #929bac;
+  color: var(--text-secondary);
+  background: var(--input-bg);
 
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -421,7 +596,7 @@ select:focus-visible {
 .search-box input {
   width: 160px;
 
-  color: var(--text-primary);
+  color: var(--input-text);
   background: transparent;
 
   border: none;
@@ -430,12 +605,18 @@ select:focus-visible {
   font-size: 12px;
 }
 
+.search-box input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Category selector */
+
 .category-select {
   height: 38px;
   padding: 0 10px;
 
-  color: #667186;
-  background: #fff;
+  color: var(--text-primary);
+  background: var(--input-bg);
 
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -443,8 +624,13 @@ select:focus-visible {
   font-size: 12px;
 }
 
+.category-select option {
+  color: var(--text-primary);
+  background: var(--surface);
+}
+
 /* =========================================
-   8. TASK LIST AND CARDS
+   12. TASK LIST
 ========================================= */
 
 .task-list {
@@ -454,6 +640,10 @@ select:focus-visible {
   padding-top: 16px;
 }
 
+/* =========================================
+   13. TASK CARD
+========================================= */
+
 .task-card {
   display: flex;
   align-items: flex-start;
@@ -461,21 +651,18 @@ select:focus-visible {
 
   padding: 15px 13px;
 
-  background: #fff;
-
-  border: 1px solid #edf0f4;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 10px;
 
-  transition:
-    border 0.2s,
-    box-shadow 0.2s,
-    opacity 0.2s;
+  transition: var(--transition);
   animation: slide-in 0.2s ease;
 }
 
 .task-card:hover {
-  border-color: #d7e2f7;
-  box-shadow: 0 4px 13px rgba(30, 49, 80, 0.05);
+  background: var(--surface-secondary);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
 }
 
 @keyframes slide-in {
@@ -493,7 +680,7 @@ select:focus-visible {
 .drag-handle {
   padding-top: 2px;
 
-  color: #c2c8d2;
+  color: var(--text-muted);
   cursor: grab;
 }
 
@@ -502,20 +689,20 @@ select:focus-visible {
 }
 
 .task-checkbox {
+  display: grid;
+  place-items: center;
+
   width: 21px;
   height: 21px;
   flex-shrink: 0;
 
-  display: grid;
-  place-items: center;
-
   padding: 0;
   margin-top: 1px;
 
-  color: white;
-  background: white;
+  color: #ffffff;
+  background: var(--surface);
 
-  border: 1.5px solid #cbd2de;
+  border: 1.5px solid var(--border-strong);
   border-radius: 50%;
 }
 
@@ -539,6 +726,8 @@ select:focus-visible {
 .task-title-row h3 {
   margin: 0;
 
+  color: var(--text-primary);
+
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 13px;
   font-weight: 700;
@@ -549,11 +738,16 @@ select:focus-visible {
 .task-description {
   margin: 7px 0 9px;
 
-  color: #8992a1;
+  color: var(--text-secondary);
   font-size: 12px;
   line-height: 1.5;
+
   overflow-wrap: anywhere;
 }
+
+/* =========================================
+   14. CATEGORY BADGES
+========================================= */
 
 .category-badge {
   padding: 4px 8px;
@@ -579,13 +773,32 @@ select:focus-visible {
   background: #f2edff;
 }
 
+[data-theme="dark"] .category-badge.work {
+  color: #8db4ff;
+  background: rgba(57, 120, 232, 0.16);
+}
+
+[data-theme="dark"] .category-badge.personal {
+  color: #f2b776;
+  background: rgba(206, 136, 65, 0.15);
+}
+
+[data-theme="dark"] .category-badge.study {
+  color: #bca5ff;
+  background: rgba(137, 104, 202, 0.16);
+}
+
+/* =========================================
+   15. TASK METADATA
+========================================= */
+
 .task-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 13px;
 
-  color: #9aa2af;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -600,7 +813,7 @@ select:focus-visible {
 }
 
 .completed .task-title-row h3 {
-  color: #9ba3af;
+  color: var(--text-muted);
   text-decoration: line-through;
 }
 
@@ -609,7 +822,7 @@ select:focus-visible {
 }
 
 /* =========================================
-   9. TASK ACTIONS
+   16. TASK ACTIONS
 ========================================= */
 
 .task-actions {
@@ -618,13 +831,13 @@ select:focus-visible {
 }
 
 .icon-button {
-  width: 32px;
-  height: 32px;
-
   display: grid;
   place-items: center;
 
-  color: #929baa;
+  width: 32px;
+  height: 32px;
+
+  color: var(--text-secondary);
   background: transparent;
 
   border: none;
@@ -633,53 +846,54 @@ select:focus-visible {
 
 .icon-button:hover {
   color: var(--primary);
-  background: #edf3ff;
+  background: var(--surface-hover);
 }
 
 .icon-button.delete-button:hover {
   color: var(--danger);
-  background: #fff0f0;
+  background: rgba(228, 94, 94, 0.12);
 }
 
 /* =========================================
-   10. EMPTY STATE
+   17. EMPTY STATE
 ========================================= */
 
 .empty-state {
   padding: 55px 15px;
-
   text-align: center;
 }
 
 .empty-icon {
-  width: 55px;
-  height: 55px;
-
   display: grid;
   place-items: center;
 
+  width: 55px;
+  height: 55px;
+
   margin: 0 auto 15px;
 
-  color: #7c9fe0;
-  background: #eff4ff;
+  color: var(--primary);
+  background: var(--surface-hover);
 
   border-radius: 16px;
 }
 
 .empty-state h3 {
   margin: 0 0 8px;
+
+  color: var(--text-primary);
   font-size: 16px;
 }
 
 .empty-state p {
   margin: 0 0 18px;
 
-  color: #929aaa;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 
 /* =========================================
-   11. MODAL
+   18. TASK MODAL
 ========================================= */
 
 .modal-overlay {
@@ -692,7 +906,7 @@ select:focus-visible {
 
   padding: 18px;
 
-  background: rgba(23, 32, 51, 0.55);
+  background: var(--modal-overlay);
   animation: fade-in 0.15s ease;
 }
 
@@ -700,6 +914,7 @@ select:focus-visible {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -708,11 +923,15 @@ select:focus-visible {
 .task-modal {
   width: min(100%, 510px);
   max-height: calc(100vh - 36px);
+
   overflow-y: auto;
 
   padding: 25px;
 
-  background: #fff;
+  color: var(--text-primary);
+  background: var(--surface);
+
+  border: 1px solid var(--border);
   border-radius: 16px;
 
   box-shadow: 0 20px 70px rgba(16, 26, 45, 0.2);
@@ -729,9 +948,15 @@ select:focus-visible {
 .modal-header h2 {
   margin: 0;
 
+  color: var(--text-primary);
+
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 21px;
 }
+
+/* =========================================
+   19. TASK FORM
+========================================= */
 
 .task-form {
   display: grid;
@@ -742,7 +967,7 @@ select:focus-visible {
   display: grid;
   gap: 7px;
 
-  color: #586276;
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 700;
 }
@@ -758,26 +983,37 @@ select:focus-visible {
 
   padding: 11px 12px;
 
-  color: #263247;
-  background: #fff;
+  color: var(--input-text);
+  background: var(--input-bg);
 
-  border: 1px solid #e3e7ee;
+  border: 1px solid var(--border);
   border-radius: 8px;
 
   outline: none;
+
   font-size: 12px;
   font-weight: 400;
+}
+
+.task-form input::placeholder,
+.task-form textarea::placeholder {
+  color: var(--text-muted);
 }
 
 .task-form input:focus,
 .task-form textarea:focus,
 .task-form select:focus {
-  border-color: #80a6ef;
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(57, 120, 232, 0.08);
 }
 
 .task-form textarea {
   resize: vertical;
+}
+
+.task-form select option {
+  color: var(--text-primary);
+  background: var(--surface);
 }
 
 .form-row {
@@ -788,6 +1024,7 @@ select:focus-visible {
 
 .form-error {
   margin: 0;
+
   color: var(--danger);
   font-size: 12px;
 }
@@ -801,13 +1038,13 @@ select:focus-visible {
 }
 
 /* =========================================
-   12. FOOTER
+   20. FOOTER
 ========================================= */
 
 .app-footer {
   padding: 25px 0;
 
-  color: #a0a7b3;
+  color: var(--text-muted);
   text-align: center;
   font-size: 11px;
 }
@@ -817,7 +1054,7 @@ select:focus-visible {
 }
 
 /* =========================================
-   13. TABLET RESPONSIVENESS
+   21. TABLET RESPONSIVENESS
 ========================================= */
 
 @media (max-width: 760px) {
@@ -849,6 +1086,7 @@ select:focus-visible {
 
   .search-box {
     flex: 1;
+    min-width: 0;
   }
 
   .search-box input {
@@ -858,7 +1096,7 @@ select:focus-visible {
 }
 
 /* =========================================
-   14. MOBILE RESPONSIVENESS
+   22. MOBILE RESPONSIVENESS
 ========================================= */
 
 @media (max-width: 480px) {
@@ -866,11 +1104,25 @@ select:focus-visible {
     padding: 0 16px;
   }
 
+  .header-actions {
+    gap: 8px;
+  }
+
   .storage-status {
     font-size: 0;
   }
 
   .storage-status svg {
+    display: none;
+  }
+
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+  }
+
+  .theme-toggle span {
     display: none;
   }
 
@@ -918,6 +1170,7 @@ select:focus-visible {
   }
 
   .filter-tab {
+    flex-shrink: 0;
     white-space: nowrap;
   }
 
@@ -940,5 +1193,20 @@ select:focus-visible {
 
   .task-modal {
     padding: 20px;
+  }
+}
+
+/* =========================================
+   23. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -12,11 +12,13 @@ import TaskList from "./components/tasks/TaskList";
 import TaskForm from "./components/tasks/TaskForm";
 
 import useTasks from "./hooks/useTasks";
+import useTheme from "./hooks/useTheme";
 
 import { filterTasks } from "./utils/taskHelpers";
 import { getTodayLabel } from "./utils/dateUtils";
 
 export default function App() {
+  const { theme, toggleTheme } = useTheme();
   const { tasks, addTask, updateTask, deleteTask, toggleTask, reorderTasks } =
     useTasks();
 
@@ -104,7 +106,7 @@ export default function App() {
 
   return (
     <>
-      <Header />
+      <Header theme={theme} onToggleTheme={toggleTheme} />
 
       <DashboardLayout>
         {/* Welcome Section */}
