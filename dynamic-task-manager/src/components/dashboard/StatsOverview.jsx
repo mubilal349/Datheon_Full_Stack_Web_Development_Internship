@@ -35,7 +35,7 @@ export default function StatsOverview({ tasks }) {
   ];
 
   return (
-    <section className="stats-grid">
+    <section className="stats-grid" aria-label="Task productivity statistics">
       {cards.map((card) => (
         <StatsCard key={card.label} {...card} />
       ))}

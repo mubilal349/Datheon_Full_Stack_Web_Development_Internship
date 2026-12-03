@@ -2,8 +2,8 @@ import { ClipboardList, Plus } from "lucide-react";
 
 export default function EmptyState({ hasTasks, onCreate }) {
   return (
-    <div className="empty-state">
-      <div className="empty-icon">
+    <div className="empty-state" role="status" aria-live="polite">
+      <div className="empty-icon" aria-hidden="true">
         <ClipboardList size={30} />
       </div>
 

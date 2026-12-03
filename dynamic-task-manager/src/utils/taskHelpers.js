@@ -1,14 +1,27 @@
+import { formatDate, isOverdue } from "./dateUtils";
+
+export const CATEGORIES = ["Work", "Personal", "Study"];
+
+// Re-export date utility for existing components
+export { isOverdue };
+
+// Keep the existing TaskCard import working
+export function formatDueDate(dateString) {
+  return formatDate(dateString);
+}
+
+// Create a new task
 export function createTask(values) {
   return {
     id: crypto.randomUUID(),
 
     title: values.title.trim(),
 
-    description: values.description.trim(),
+    description: (values.description || "").trim(),
 
-    category: values.category,
+    category: values.category || "Work",
 
-    dueDate: values.dueDate,
+    dueDate: values.dueDate || "",
 
     completed: false,
 
@@ -22,9 +35,10 @@ export function createTask(values) {
   };
 }
 
+// Filter and sort tasks
 export function filterTasks(
   tasks,
-  { status = "all", category = "all", search = "" },
+  { status = "all", category = "all", search = "" } = {},
 ) {
   const query = search.trim().toLowerCase();
 
@@ -47,7 +61,7 @@ export function filterTasks(
       // Search filtering
       if (query) {
         const searchableText =
-          `${task.title} ${task.description}`.toLowerCase();
+          `${task.title} ${task.description || ""}`.toLowerCase();
 
         if (!searchableText.includes(query)) {
           return false;
@@ -59,6 +73,7 @@ export function filterTasks(
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }
 
+// Calculate productivity statistics
 export function calculateStatistics(tasks) {
   const total = tasks.length;
 
@@ -66,12 +81,15 @@ export function calculateStatistics(tasks) {
 
   const active = total - completed;
 
+  const overdue = tasks.filter((task) => isOverdue(task)).length;
+
   const completionRate = total ? Math.round((completed / total) * 100) : 0;
 
   return {
     total,
     active,
     completed,
+    overdue,
     completionRate,
   };
 }

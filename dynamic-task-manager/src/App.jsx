@@ -19,6 +19,7 @@ import { getTodayLabel } from "./utils/dateUtils";
 
 export default function App() {
   const { theme, toggleTheme } = useTheme();
+
   const { tasks, addTask, updateTask, deleteTask, toggleTask, reorderTasks } =
     useTasks();
 
@@ -31,8 +32,9 @@ export default function App() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
 
-  // Drag and drop state
+  // Drag and drop states
   const [draggedId, setDraggedId] = useState(null);
+  const [dragOverId, setDragOverId] = useState(null);
 
   // Filter visible tasks
   const visibleTasks = useMemo(() => {
@@ -83,25 +85,62 @@ export default function App() {
     }
   }
 
-  // Drag and drop
-  function handleDragStart(event, id) {
-    setDraggedId(id);
+  // DRAG START
+  function handleDragStart(event, taskId) {
+    setDraggedId(taskId);
+    setDragOverId(null);
 
     event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("text/plain", id);
+    event.dataTransfer.setData("text/plain", taskId);
+
+    event.currentTarget.classList.add("is-dragging");
   }
 
-  function handleDrop(event, targetId) {
+  // DRAG OVER
+  function handleDragOver(event, targetId) {
     event.preventDefault();
 
-    const sourceId = draggedId || event.dataTransfer.getData("text/plain");
+    event.dataTransfer.dropEffect = "move";
 
-    reorderTasks(sourceId, targetId);
-    setDraggedId(null);
+    if (draggedId && draggedId !== targetId) {
+      setDragOverId(targetId);
+    }
   }
 
-  function handleDragEnd() {
+  // DRAG LEAVE
+  function handleDragLeave(event) {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setDragOverId(null);
+    }
+  }
+
+  // DROP TASK
+  function handleDrop(event, targetId) {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const sourceId = event.dataTransfer.getData("text/plain") || draggedId;
+
+    if (sourceId && targetId && sourceId !== targetId) {
+      // Reorder only when the complete unfiltered task list is visible.
+      const isFiltered =
+        status !== "all" || category !== "all" || search.trim() !== "";
+
+      if (!isFiltered) {
+        reorderTasks(sourceId, targetId);
+      }
+    }
+
     setDraggedId(null);
+    setDragOverId(null);
+  }
+
+  // DRAG END
+  function handleDragEnd(event) {
+    event.currentTarget.classList.remove("is-dragging");
+
+    setDraggedId(null);
+    setDragOverId(null);
   }
 
   return (
@@ -153,7 +192,7 @@ export default function App() {
             </span>
           </div>
 
-          {/* Search and filters */}
+          {/* Search and Filters */}
           <TaskFilters
             status={status}
             onStatusChange={setStatus}
@@ -172,14 +211,19 @@ export default function App() {
             onEdit={handleEdit}
             onDelete={handleDelete}
             onDragStart={handleDragStart}
-            onDragOver={(event) => event.preventDefault()}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
             onDrop={handleDrop}
+            onDragEnd={handleDragEnd}
+            draggedId={draggedId}
+            dragOverId={dragOverId}
+            dragDisabled={
+              status !== "all" || category !== "all" || search.trim() !== ""
+            }
           />
-
-          {/* Reset drag state */}
-          <div className="drag-reset" onDragEnd={handleDragEnd} />
         </section>
 
+        {/* Footer */}
         <footer className="app-footer">
           TaskFlow Productivity Tracker
           <span>·</span>
