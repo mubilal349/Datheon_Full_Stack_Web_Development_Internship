@@ -1,58 +1,74 @@
-# TaskFlow — Dynamic Task Manager & Productivity Tracker
 
-A responsive React task-management application built for **Full Stack Web Development Internship – Task 2**. It supports complete task CRUD operations and stores data in the browser's `localStorage`, so tasks remain available after refreshing the page.
+# TaskFlow – Dynamic Task Manager & Productivity Tracker
 
-## 1. Project objective
+A modern, responsive task management and productivity tracking application developed using React.js and JavaScript ES6+.
 
-Build a practical productivity tool where users can create, view, update, delete, categorize, complete, search, and filter tasks without requiring a backend server.
+This project is developed as part of the Full Stack Web Development Internship.
 
-## 2. Requirements mapping
+## 1. Project Overview
 
-| Internship requirement | Implementation |
+TaskFlow is a browser-based productivity application that helps users organize daily activities, manage tasks, monitor progress, and improve productivity.
+
+The application supports complete CRUD operations (Create, Read, Update, Delete), task categorization, due dates, completion tracking, search, and filtering.
+
+Task information is automatically stored in browser LocalStorage, allowing users to retain their tasks after refreshing the page.
+
+## 2. Project Objectives
+
+- Develop a responsive task management application.
+- Implement complete CRUD functionality.
+- Practice React components and Hooks.
+- Understand JavaScript ES6+ concepts.
+- Implement browser LocalStorage persistence.
+- Develop reusable and maintainable components.
+- Create an intuitive user interface.
+- Improve frontend development skills.
+
+## 3. Technology Stack
+
+| Technology | Purpose |
 |---|---|
-| Create tasks | Add Task modal with title, description, category, due date |
-| Read tasks | Task list and productivity overview |
-| Update tasks | Edit action opens a pre-filled form |
-| Delete tasks | Delete action with confirmation |
-| Categories | Work, Personal, Study |
-| Due dates | Date input and overdue indicator |
-| Completion | Toggle task between active and completed |
-| Status filters | All tasks, Active, Completed |
-| Local persistence | `src/utils/storage.js` reads/writes LocalStorage |
-| Quick search | Searches task title and description |
-| Drag and drop | Reorder tasks within the task list |
-| Responsive UI | Desktop, tablet, and mobile layouts |
-| Completion animation | CSS entry transitions and visual completion state |
+| React.js | Frontend development |
+| JavaScript ES6+ | Application logic |
+| Vite | Development environment |
+| HTML5 | Application structure |
+| CSS3 | Styling and responsive design |
+| React Hooks | State management |
+| LocalStorage API | Data persistence |
+| Lucide React | Icons |
 
-## 3. Technology stack
-
-- React 18
-- JavaScript ES6+
-- Vite
-- HTML5
-- CSS3
-- Browser LocalStorage API
-- Lucide React icons
-
-There is no backend, database server, authentication service, or paid API dependency. Google Fonts are loaded by CSS when an internet connection is available; the application itself does not depend on them.
-
-## 4. Folder structure
+## 4. Project Folder Structure
 
 ```text
-dynamic-task-manager/
+taskflow/
 ├── public/
+│   └── favicon.svg
 ├── src/
+│   ├── assets/
 │   ├── components/
-│   │   ├── Stats.jsx
-│   │   ├── TaskCard.jsx
-│   │   ├── TaskFilters.jsx
-│   │   └── TaskForm.jsx
+│   │   ├── layout/
+│   │   │   ├── Header.jsx
+│   │   │   └── DashboardLayout.jsx
+│   │   ├── dashboard/
+│   │   │   ├── StatsCard.jsx
+│   │   │   └── StatsOverview.jsx
+│   │   └── tasks/
+│   │       ├── TaskCard.jsx
+│   │       ├── TaskForm.jsx
+│   │       ├── TaskList.jsx
+│   │       ├── TaskFilters.jsx
+│   │       └── EmptyState.jsx
+│   ├── hooks/
+│   │   └── useTasks.js
 │   ├── utils/
 │   │   ├── storage.js
-│   │   └── taskHelpers.js
+│   │   ├── taskHelpers.js
+│   │   └── dateUtils.js
+│   ├── constants/
+│   │   └── taskConstants.js
 │   ├── App.jsx
 │   ├── main.jsx
-│   └── styles.css
+│   └── index.css
 ├── .gitignore
 ├── index.html
 ├── package.json
@@ -60,196 +76,319 @@ dynamic-task-manager/
 └── README.md
 ```
 
-## 5. Application design
+## 5. Core Features
 
-### Layout plan
+### Task Management
+- Create new tasks.
+- View all existing tasks.
+- Update task information.
+- Delete tasks with confirmation.
+- Mark tasks as completed or active.
 
-1. **Top navigation:** TaskFlow brand and local-save status.
-2. **Welcome section:** Current date, heading, short productivity message, and Add Task button.
-3. **Statistics:** Total tasks, active tasks, completed tasks, and completion rate.
-4. **Task workspace:** Status tabs, search input, category filter, and task cards.
-5. **Task form:** A modal for creating and editing tasks.
-6. **Empty state:** Helpful message when no tasks match the current filters.
+### Task Categorization
+- Work
+- Personal
+- Study
 
-### Visual design
+### Due Date Management
+- Assign task due dates.
+- Display due dates.
+- Identify overdue tasks.
 
-- Light neutral background with white content surfaces.
-- Blue primary action color and subtle shadows.
-- Green completion state.
-- Category-specific colors for Work, Personal, and Study.
-- Responsive grids and mobile-friendly controls.
-- Clear spacing, typography, and accessible button labels.
+### Task Filtering
+- All tasks.
+- Active tasks.
+- Completed tasks.
+- Category-based filtering.
 
-## 6. Task data model
+### Search Functionality
+Search tasks using their titles and descriptions.
 
-Each task is stored as a JavaScript object:
+### LocalStorage Persistence
+- Automatically save task information.
+- Retrieve previously saved tasks.
+- Maintain data after browser refresh.
 
-```js
+### Productivity Dashboard
+- Total tasks.
+- Active tasks.
+- Completed tasks.
+- Completion percentage.
+
+### Additional Features
+- Drag-and-drop task ordering.
+- Responsive user interface.
+- Completion animations.
+- Form validation.
+- Reusable React components.
+
+## 6. UI/UX Design Planning
+
+The application uses a clean dashboard interface.
+
+### Design Sections
+
+1. Header: Application branding and storage indicator.
+2. Welcome Section: Date, introduction, and create-task button.
+3. Statistics Dashboard: Productivity overview.
+4. Task Management Section: Search, category selector, and status filters.
+5. Task List: Individual task cards with actions.
+6. Task Form: Create and edit tasks.
+7. Empty State: Helpful messages when no tasks exist.
+
+### Design Guidelines
+
+- Modern and minimal dashboard design.
+- Blue primary color.
+- White content cards.
+- Light background.
+- Consistent spacing and typography.
+- Responsive layouts.
+- Accessible buttons and form controls.
+
+## 7. Application Architecture
+
+The application follows a component-based architecture.
+
+### Components
+
+Reusable UI components are located inside `src/components/`.
+
+### Custom Hooks
+
+The `useTasks.js` hook manages task state and CRUD operations.
+
+### Utilities
+
+Utility functions handle:
+- LocalStorage operations.
+- Task creation.
+- Task filtering.
+- Date formatting.
+- Overdue detection.
+- Productivity calculations.
+
+### Constants
+
+The `taskConstants.js` file centralizes categories, default form values, and storage configuration.
+
+## 8. Implementation Planning
+
+### Phase 1 – Project Setup
+- Initialize React using Vite.
+- Install dependencies.
+- Configure project structure.
+
+### Phase 2 – UI Development
+- Develop dashboard layout.
+- Create reusable components.
+- Implement responsive styling.
+
+### Phase 3 – CRUD Implementation
+- Create tasks.
+- Display tasks dynamically.
+- Update task information.
+- Delete tasks.
+- Implement completion functionality.
+
+### Phase 4 – LocalStorage Integration
+- Implement storage utilities.
+- Load saved tasks.
+- Automatically persist task updates.
+- Handle invalid stored data.
+
+### Phase 5 – Productivity Features
+- Add categories.
+- Implement due dates.
+- Develop search.
+- Add status filters.
+- Calculate productivity statistics.
+
+### Phase 6 – Advanced Features
+- Implement drag-and-drop ordering.
+- Add completion animations.
+- Improve accessibility and user experience.
+
+### Phase 7 – Testing
+- Test all CRUD operations.
+- Verify LocalStorage persistence.
+- Test responsive layouts.
+- Resolve errors.
+- Generate production build.
+
+## 9. Task Data Structure
+
+Each task is represented by a JavaScript object.
+
+```javascript
 {
   id: "unique-task-id",
-  title: "Complete internship task",
-  description: "Build a task manager using React",
+  title: "Complete internship project",
+  description: "Develop a React task manager",
   category: "Study",
   dueDate: "2026-12-10",
   completed: false,
   createdAt: "2026-12-03T08:00:00.000Z",
+  updatedAt: null,
+  completedAt: null,
   order: 123456789
 }
 ```
 
-`updatedAt` and `completedAt` are added when relevant. The `id` is used to identify a task for update, completion, and deletion.
-
-## 7. Installation and setup
+## 10. Installation and Setup
 
 ### Prerequisites
 
-- Node.js 18 or later
-- npm
-- Visual Studio Code (recommended)
+- Node.js 18 or later.
+- npm.
+- Visual Studio Code.
 
-### Step 1 — Open the project
+### Step 1 – Clone Repository
 
 ```bash
-cd dynamic-task-manager
+git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-### Step 2 — Install dependencies
+### Step 2 – Navigate to Project
+
+```bash
+cd taskflow
+```
+
+### Step 3 – Install Dependencies
 
 ```bash
 npm install
 ```
 
-### Step 3 — Start the development server
+### Step 4 – Start Development Server
 
 ```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually:
+Open:
 
-```text
 http://localhost:5173
-```
 
-### Step 4 — Create a production build
+### Step 5 – Production Build
 
 ```bash
 npm run build
 ```
 
-### Step 5 — Preview the production build
+### Step 6 – Preview Production Build
 
 ```bash
 npm run preview
 ```
 
-## 8. Implementation plan
+## 11. LocalStorage Implementation
 
-### Phase 1 — Project setup
-- Initialize a Vite React project.
-- Create component and utility folders.
-- Configure the entry point and global stylesheet.
-
-### Phase 2 — Data and persistence
-- Define the task object structure.
-- Implement `loadTasks()` and `saveTasks()`.
-- Initialize React state from LocalStorage.
-- Persist state whenever the task collection changes.
-
-### Phase 3 — CRUD functionality
-- Create tasks through a controlled form.
-- Render tasks from React state.
-- Edit tasks using their unique IDs.
-- Delete tasks after confirmation.
-- Toggle completion state.
-
-### Phase 4 — Productivity features
-- Add status and category filters.
-- Add title/description search.
-- Calculate dashboard statistics.
-- Show overdue due dates.
-- Implement drag-and-drop ordering.
-
-### Phase 5 — UI and quality
-- Build reusable components.
-- Add responsive CSS.
-- Add empty states and form validation.
-- Test persistence and all CRUD operations.
-- Generate and verify a production build.
-
-## 9. LocalStorage implementation
-
-The application uses this key:
+Storage key:
 
 ```text
 taskflow.tasks.v1
 ```
 
-- `loadTasks()` reads and parses the stored JSON.
-- `saveTasks(tasks)` serializes and writes the task array.
-- React `useEffect` saves changes automatically.
-- A refresh restores the previously saved tasks.
+The application uses:
 
-Data is stored in the current browser and device. Clearing browser site data or using a different browser/device can remove or make the data unavailable. This is local persistence, not cloud synchronization.
+- `localStorage.getItem()` to retrieve saved tasks.
+- `localStorage.setItem()` to save tasks.
+- `JSON.parse()` to convert stored JSON into JavaScript objects.
+- `JSON.stringify()` to serialize task data.
 
-## 10. Manual testing checklist
+Task information is stored locally in the browser. It is not synchronized between devices.
 
-- [ ] Create a task with all fields.
-- [ ] Create a task with only a title.
-- [ ] Confirm an empty title is rejected.
-- [ ] Edit a task and verify the updated values.
-- [ ] Delete a task and verify the confirmation.
-- [ ] Mark a task complete and active again.
-- [ ] Filter All, Active, and Completed.
-- [ ] Filter by Work, Personal, and Study.
-- [ ] Search by title and description.
-- [ ] Verify overdue date indication.
-- [ ] Reorder tasks using drag and drop.
-- [ ] Refresh the browser and verify tasks remain.
-- [ ] Test the interface at mobile and desktop widths.
-- [ ] Run `npm run build` and confirm it succeeds.
+## 12. Testing Checklist
 
-## 11. Important implementation notes
+- [ ] Create a new task.
+- [ ] Display all tasks.
+- [ ] Edit an existing task.
+- [ ] Delete a task.
+- [ ] Mark a task completed.
+- [ ] Reactivate a completed task.
+- [ ] Categorize tasks.
+- [ ] Set due dates.
+- [ ] Search tasks.
+- [ ] Filter by status.
+- [ ] Filter by category.
+- [ ] Verify overdue indicators.
+- [ ] Verify productivity statistics.
+- [ ] Reorder tasks.
+- [ ] Refresh browser and verify persistence.
+- [ ] Test mobile responsiveness.
+- [ ] Verify production build.
 
-- React state is the source of truth for the visible task list.
-- LocalStorage is used only for persistence; it is not a replacement for a backend database.
-- Task operations use unique IDs rather than array positions.
-- Search and filters are derived from the original task array; they do not delete or modify hidden tasks.
-- The browser's `crypto.randomUUID()` is used where available, with a fallback ID generator.
-- Drag-and-drop uses the browser's native HTML drag-and-drop events.
+## 13. Future Improvements
 
-## 12. Future improvements
+- Dark and light themes.
+- Task priority management.
+- Calendar-based task management.
+- Export and import tasks.
+- Productivity charts.
+- Browser notifications.
+- Backend API integration.
+- Database integration.
+- User authentication.
 
-These are optional enhancements beyond the core internship requirements:
+## 14. Git Workflow
 
-- Dark mode
-- Task priority (Low, Medium, High)
-- Calendar view
-- Export and import tasks as JSON
-- Productivity charts
-- Notifications for upcoming due dates
-- Backend API and database integration
-- User authentication and cloud synchronization
-
-## 13. Git workflow
-
-Suggested initial commit:
+Initialize the Git repository:
 
 ```bash
 git init
 git add .
-git commit -m "feat: build responsive task manager with CRUD and local storage"
+git commit -m "feat: initialize TaskFlow React application"
 ```
 
-Suggested follow-up commits:
+Suggested commits:
 
 ```bash
-git commit -m "feat: add task search and category filters"
-git commit -m "feat: add productivity statistics and due date indicators"
-git commit -m "feat: support drag and drop task ordering"
-git commit -m "style: improve responsive task manager layout"
+git commit -m "feat: implement task CRUD operations"
+git commit -m "feat: integrate browser local storage"
+git commit -m "feat: add task search and filters"
+git commit -m "feat: implement productivity dashboard"
+git commit -m "feat: add drag and drop task ordering"
+git commit -m "style: improve responsive dashboard UI"
+docs: add project documentation
 ```
 
-## 14. Project outcome
+## 15. Learning Outcomes
 
-A responsive, client-side productivity application with complete task CRUD functionality, category and status filtering, search, due dates, completion tracking, drag-and-drop ordering, dashboard statistics, and automatic LocalStorage persistence.
+Through this project, I aim to gain practical experience in:
+
+- React.js application development.
+- JavaScript ES6+ programming.
+- Component-based architecture.
+- React Hooks.
+- State management.
+- Props and event handling.
+- Array methods.
+- Browser LocalStorage API.
+- CRUD application development.
+- Responsive web development.
+- Debugging and code organization.
+
+## 16. Project Deliverables
+
+- Responsive React web application.
+- Complete task CRUD functionality.
+- LocalStorage persistence.
+- Task search and filtering.
+- Task categorization.
+- Due date management.
+- Productivity statistics.
+- Reusable React components.
+- Complete source code.
+- Project documentation.
+
+---
+
+**Project:** TaskFlow – Dynamic Task Manager & Productivity Tracker
+
+**Program:** Full Stack Web Development Internship
+
+**Technology:** React.js, JavaScript, HTML5, CSS3, LocalStorage
+
+**Project Type:** Frontend Web Application
