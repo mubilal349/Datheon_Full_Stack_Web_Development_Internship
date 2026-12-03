@@ -1,120 +1,157 @@
-import { useEffect, useMemo, useState } from "react";
-import { ClipboardList, Plus, Sparkles } from "lucide-react";
-import Stats from "./components/Stats";
-import TaskFilters from "./components/TaskFilters";
-import TaskCard from "./components/TaskCard";
-import TaskForm from "./components/TaskForm";
-import { loadTasks, saveTasks } from "./utils/storage";
-import { createTask } from "./utils/taskHelpers";
+import { useMemo, useState } from "react";
+
+import { Plus, Sparkles } from "lucide-react";
+
+import Header from "./components/layout/Header";
+import DashboardLayout from "./components/layout/DashboardLayout";
+
+import StatsOverview from "./components/dashboard/StatsOverview";
+
+import TaskFilters from "./components/tasks/TaskFilters";
+import TaskList from "./components/tasks/TaskList";
+import TaskForm from "./components/tasks/TaskForm";
+
+import useTasks from "./hooks/useTasks";
+
+import { filterTasks } from "./utils/taskHelpers";
+import { getTodayLabel } from "./utils/dateUtils";
 
 export default function App() {
-  const [tasks, setTasks] = useState(loadTasks);
+  const { tasks, addTask, updateTask, deleteTask, toggleTask, reorderTasks } =
+    useTasks();
+
+  // Filter states
   const [status, setStatus] = useState("all");
   const [category, setCategory] = useState("all");
   const [search, setSearch] = useState("");
+
+  // Modal states
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+
+  // Drag and drop state
   const [draggedId, setDraggedId] = useState(null);
 
-  useEffect(() => {
-    saveTasks(tasks);
-  }, [tasks]);
-
+  // Filter visible tasks
   const visibleTasks = useMemo(() => {
-    const normalizedSearch = search.trim().toLowerCase();
-    return [...tasks]
-      .filter((task) => {
-        if (status === "active" && task.completed) return false;
-        if (status === "completed" && !task.completed) return false;
-        if (category !== "all" && task.category !== category) return false;
-        if (normalizedSearch && !`${task.title} ${task.description}`.toLowerCase().includes(normalizedSearch)) return false;
-        return true;
-      })
-      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    return filterTasks(tasks, {
+      status,
+      category,
+      search,
+    });
   }, [tasks, status, category, search]);
 
-  function handleCreateOrUpdate(values) {
-    if (editingTask) {
-      setTasks((current) => current.map((task) =>
-        task.id === editingTask.id ? { ...task, ...values, updatedAt: new Date().toISOString() } : task
-      ));
-    } else {
-      setTasks((current) => [createTask(values), ...current]);
-    }
-    closeForm();
+  // Open create form
+  function handleCreate() {
+    setEditingTask(null);
+    setIsFormOpen(true);
   }
 
-  function closeForm() {
+  // Close form
+  function handleCloseForm() {
     setIsFormOpen(false);
     setEditingTask(null);
   }
 
-  function openEdit(task) {
+  // Submit create/update form
+  function handleFormSubmit(values) {
+    if (editingTask) {
+      updateTask(editingTask.id, values);
+    } else {
+      addTask(values);
+    }
+
+    handleCloseForm();
+  }
+
+  // Edit task
+  function handleEdit(task) {
     setEditingTask(task);
     setIsFormOpen(true);
   }
 
-  function deleteTask(id) {
-    const task = tasks.find((item) => item.id === id);
-    if (task && window.confirm(`Delete "${task.title}"? This action cannot be undone.`)) {
-      setTasks((current) => current.filter((item) => item.id !== id));
+  // Delete task
+  function handleDelete(task) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${task.title}"?`,
+    );
+
+    if (confirmed) {
+      deleteTask(task.id);
     }
   }
 
-  function toggleTask(id) {
-    setTasks((current) => current.map((task) =>
-      task.id === id ? { ...task, completed: !task.completed, completedAt: !task.completed ? new Date().toISOString() : null } : task
-    ));
+  // Drag and drop
+  function handleDragStart(event, id) {
+    setDraggedId(id);
+
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setData("text/plain", id);
   }
 
   function handleDrop(event, targetId) {
     event.preventDefault();
-    if (!draggedId || draggedId === targetId) return;
-    const reordered = [...tasks];
-    const from = reordered.findIndex((task) => task.id === draggedId);
-    const to = reordered.findIndex((task) => task.id === targetId);
-    if (from < 0 || to < 0) return;
-    const [moved] = reordered.splice(from, 1);
-    reordered.splice(to, 0, moved);
-    setTasks(reordered.map((task, index) => ({ ...task, order: index })));
+
+    const sourceId = draggedId || event.dataTransfer.getData("text/plain");
+
+    reorderTasks(sourceId, targetId);
     setDraggedId(null);
   }
 
-  const greeting = new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+  function handleDragEnd() {
+    setDraggedId(null);
+  }
 
   return (
-    <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="/" aria-label="TaskFlow home">
-          <span className="brand-mark"><ClipboardList size={21} /></span>
-          <span>taskflow<span className="brand-dot">.</span></span>
-        </a>
-        <span className="topbar-note"><span className="status-dot" /> Your tasks are saved on this device</span>
-      </header>
+    <>
+      <Header />
 
-      <div className="page-content">
-        <section className="welcome-row">
+      <DashboardLayout>
+        {/* Welcome Section */}
+        <section className="welcome-section">
           <div>
-            <p className="eyebrow">{greeting.toUpperCase()}</p>
+            <p className="eyebrow">{getTodayLabel().toUpperCase()}</p>
+
             <h1>Good day. Let's get things done.</h1>
-            <p className="welcome-copy">A little progress each day adds up to big results.</p>
+
+            <p className="welcome-description">
+              A little progress each day adds up to big results.
+            </p>
           </div>
-          <button className="button button-primary create-button" onClick={() => setIsFormOpen(true)}>
-            <Plus size={18} /> Add new task
+
+          <button
+            type="button"
+            className="primary-button add-task-button"
+            onClick={handleCreate}
+          >
+            <Plus size={18} />
+            Add New Task
           </button>
         </section>
 
-        <Stats tasks={tasks} />
+        {/* Productivity Statistics */}
+        <StatsOverview tasks={tasks} />
 
+        {/* Tasks Section */}
         <section className="tasks-section">
           <div className="section-heading">
             <div>
-              <div className="section-title-line"><h2>Your tasks</h2><span className="task-count">{visibleTasks.length}</span></div>
+              <div className="section-title">
+                <h2>Your Tasks</h2>
+
+                <span className="task-count">{visibleTasks.length}</span>
+              </div>
+
               <p>Organize your day, one task at a time.</p>
             </div>
-            <span className="focus-label"><Sparkles size={15} /> Stay focused</span>
+
+            <span className="focus-badge">
+              <Sparkles size={15} />
+              Stay Focused
+            </span>
           </div>
 
+          {/* Search and filters */}
           <TaskFilters
             status={status}
             onStatusChange={setStatus}
@@ -124,41 +161,37 @@ export default function App() {
             onSearchChange={setSearch}
           />
 
-          <div className="task-list">
-            {visibleTasks.length ? visibleTasks.map((task) => (
-              <TaskCard
-                key={task.id}
-                task={task}
-                onToggle={toggleTask}
-                onEdit={openEdit}
-                onDelete={deleteTask}
-                onDragStart={(event, id) => {
-                  setDraggedId(id);
-                  event.dataTransfer.effectAllowed = "move";
-                }}
-                onDragOver={(event) => event.preventDefault()}
-                onDrop={handleDrop}
-              />
-            )) : (
-              <div className="empty-state">
-                <div className="empty-icon"><ClipboardList size={26} /></div>
-                <h3>{tasks.length ? "No matching tasks" : "Your task list is clear"}</h3>
-                <p>{tasks.length ? "Try changing your filters or search phrase." : "Create your first task and start building momentum."}</p>
-                {!tasks.length && <button className="button button-primary" onClick={() => setIsFormOpen(true)}><Plus size={17} /> Create your first task</button>}
-              </div>
-            )}
-          </div>
+          {/* Task List */}
+          <TaskList
+            tasks={visibleTasks}
+            hasTasks={tasks.length > 0}
+            onCreate={handleCreate}
+            onToggle={toggleTask}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onDragStart={handleDragStart}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={handleDrop}
+          />
+
+          {/* Reset drag state */}
+          <div className="drag-reset" onDragEnd={handleDragEnd} />
         </section>
 
-        <footer className="footer">Made for better days <span>·</span> TaskFlow Productivity Tracker</footer>
-      </div>
+        <footer className="app-footer">
+          TaskFlow Productivity Tracker
+          <span>·</span>
+          Built with React.js
+        </footer>
+      </DashboardLayout>
 
+      {/* Create/Edit Modal */}
       <TaskForm
         isOpen={isFormOpen}
-        onClose={closeForm}
-        onSubmit={handleCreateOrUpdate}
+        onClose={handleCloseForm}
+        onSubmit={handleFormSubmit}
         editingTask={editingTask}
       />
-    </main>
+    </>
   );
 }
