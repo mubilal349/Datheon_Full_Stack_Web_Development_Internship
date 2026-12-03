@@ -1,8 +1,11 @@
+import { useMemo, useState } from "react";
+
 import {
   ArrowRight,
   ArrowUpRight,
   Headphones,
   PackageCheck,
+  Search,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -10,9 +13,44 @@ import {
 import useProducts from "./hooks/useProducts";
 
 import ProductGrid from "./components/products/ProductGrid";
+import CategoryFilter from "./components/products/CategoryFilter";
+import SearchBar from "./components/products/SearchBar";
+import ProductSort from "./components/products/ProductSort";
+
+import ThemeToggle from "./components/layout/ThemeToggle";
+import BackToTop from "./components/BackToTop";
+
+import { filterAndSortProducts } from "./utils/productHelpers";
 
 function App() {
   const { products, loading, error, refetch } = useProducts();
+
+  // Product discovery states
+  const [selectedCategory, setSelectedCategory] = useState("all");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [sortOption, setSortOption] = useState("featured");
+
+  // Filter and sort products
+  const filteredProducts = useMemo(() => {
+    return filterAndSortProducts(products, {
+      category: selectedCategory,
+      search: searchTerm,
+      sort: sortOption,
+    });
+  }, [products, selectedCategory, searchTerm, sortOption]);
+
+  // Check active filters
+  const hasActiveFilters =
+    selectedCategory !== "all" ||
+    searchTerm.trim() !== "" ||
+    sortOption !== "featured";
+
+  // Reset search and filters
+  function handleClearFilters() {
+    setSelectedCategory("all");
+    setSearchTerm("");
+    setSortOption("featured");
+  }
 
   return (
     <div className="store-app">
@@ -25,7 +63,7 @@ function App() {
 
       {/* NAVIGATION */}
       <header className="store-header">
-        <a href="#" className="store-logo">
+        <a href="#home" className="store-logo">
           <span className="store-logo-icon">N</span>
           <span>
             NOVA<span className="logo-accent">.</span>
@@ -42,10 +80,14 @@ function App() {
           <a href="#benefits">Why Nova</a>
         </nav>
 
-        <a href="#products" className="header-shop-button">
-          Explore Store
-          <ArrowUpRight size={16} />
-        </a>
+        <div className="store-header-actions">
+          <ThemeToggle />
+
+          <a href="#products" className="header-shop-button">
+            Explore Store
+            <ArrowUpRight size={16} />
+          </a>
+        </div>
       </header>
 
       <main>
@@ -77,7 +119,9 @@ function App() {
               <span className="hero-product-count">
                 {loading
                   ? "Discovering products..."
-                  : `${products.length}+ Products`}
+                  : error
+                    ? "Catalog unavailable"
+                    : `${products.length} Products`}
               </span>
             </div>
 
@@ -111,6 +155,7 @@ function App() {
                 </div>
 
                 <span>DISCOVER MORE</span>
+
                 <h2>
                   Good finds.
                   <br />
@@ -194,29 +239,77 @@ function App() {
                 ? "Loading catalog"
                 : error
                   ? "Catalog unavailable"
-                  : `${products.length} Products`}
+                  : `${filteredProducts.length} of ${products.length} products`}
             </div>
           </div>
 
           <div className="catalog-divider" />
 
-          <div className="product-grid-heading">
-            <span>ALL PRODUCTS</span>
-            <span>POWERED BY FAKESTORE API</span>
+          {/* SEARCH AND SORT */}
+          <div className="catalog-controls">
+            <SearchBar
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="Search by product name or description..."
+            />
+
+            <ProductSort sortOption={sortOption} onSortChange={setSortOption} />
           </div>
 
-          <ProductGrid
+          {/* CATEGORY FILTER */}
+          <div className="catalog-filter-heading">
+            <div>
+              <h3>Browse by category</h3>
+              <p>Find products that match your interests.</p>
+            </div>
+          </div>
+
+          <CategoryFilter
             products={products}
+            selectedCategory={selectedCategory}
+            onCategoryChange={setSelectedCategory}
+          />
+
+          {/* PRODUCT GRID HEADING */}
+          <div className="product-grid-heading">
+            <span>
+              {selectedCategory === "all"
+                ? "ALL PRODUCTS"
+                : selectedCategory.toUpperCase()}
+            </span>
+
+            <span>{filteredProducts.length} RESULTS</span>
+          </div>
+
+          {/* PRODUCT RESULTS */}
+          <ProductGrid
+            products={filteredProducts}
             loading={loading}
             error={error}
             onRetry={refetch}
+            emptyTitle="No matching products"
+            emptyDescription="Try a different search term or select another category."
           />
+
+          {/* CLEAR FILTERS */}
+          {!loading && !error && hasActiveFilters && (
+            <div className="clear-filters-wrapper">
+              <button
+                type="button"
+                className="clear-filters-button"
+                onClick={handleClearFilters}
+              >
+                <Search size={15} />
+                Clear search and filters
+              </button>
+            </div>
+          )}
         </section>
       </main>
 
       {/* FOOTER */}
       <footer className="store-footer">
-        <a href="#" className="store-logo footer-logo">
+        <a href="#home" className="store-logo footer-logo">
           <span className="store-logo-icon">N</span>
           <span>
             NOVA<span className="logo-accent">.</span>
@@ -227,6 +320,9 @@ function App() {
 
         <span>© {new Date().getFullYear()} NOVA MARKET. Demo Store.</span>
       </footer>
+
+      {/* Global Back To Top */}
+      <BackToTop />
     </div>
   );
 }

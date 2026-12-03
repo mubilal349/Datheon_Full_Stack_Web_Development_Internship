@@ -18,7 +18,14 @@ function ProductSkeleton() {
   );
 }
 
-export default function ProductGrid({ products, loading, error, onRetry }) {
+export default function ProductGrid({
+  products,
+  loading,
+  error,
+  onRetry,
+  emptyTitle = "No products available",
+  emptyDescription = "Please check back later.",
+}) {
   if (loading) {
     return (
       <div className="product-grid">
@@ -55,9 +62,9 @@ export default function ProductGrid({ products, loading, error, onRetry }) {
           <PackageSearch size={30} />
         </div>
 
-        <h3>No products available</h3>
+        <h3>{emptyTitle}</h3>
 
-        <p>Please check back later.</p>
+        <p>{emptyDescription}</p>
       </div>
     );
   }
