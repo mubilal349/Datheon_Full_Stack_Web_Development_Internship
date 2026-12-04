@@ -82,9 +82,13 @@ function App() {
       <header className={`store-header ${mobileMenuOpen ? "menu-open" : ""}`}>
         {/* LOGO */}
         <a href="#home" className="store-logo" onClick={closeMobileMenu}>
-          <span className="store-logo-icon">N</span>
+          <img
+            src="/NOVA Market logo.png"
+            alt="NOVA icon"
+            className="store-logo-image"
+          />
 
-          <span>
+          <span className="store-logo-text">
             NOVA<span className="logo-accent">.</span>
           </span>
         </a>
@@ -411,9 +415,14 @@ function App() {
 
       {/* FOOTER */}
       <footer className="store-footer">
-        <a href="#home" className="store-logo footer-logo">
-          <span className="store-logo-icon">N</span>
-          <span>
+        <a href="#home" className="store-logo" onClick={closeMobileMenu}>
+          <img
+            src="/NOVA Market logo.png"
+            alt="NOVA icon"
+            className="store-logo-image"
+          />
+
+          <span className="store-logo-text">
             NOVA<span className="logo-accent">.</span>
           </span>
         </a>

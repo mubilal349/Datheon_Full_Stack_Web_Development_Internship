@@ -116,7 +116,7 @@ img {
   background: var(--surface);
 }
 
-.store-logo {
+/* .store-logo {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -140,6 +140,49 @@ img {
 
 .logo-accent {
   color: #9bbd4d;
+} */
+
+.store-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+
+.store-logo-image {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  object-position: center;
+  flex-shrink: 0;
+}
+
+.store-logo-text {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.logo-accent {
+  color: var(--accent-color);
+}
+
+@media (max-width: 480px) {
+  .store-logo-image {
+    width: 52px;
+    height: 52px;
+  }
+
+  .store-logo-text {
+    font-size: 1.25rem;
+  }
+
+  .store-logo {
+    gap: 7px;
+  }
 }
 
 .main-navigation {
