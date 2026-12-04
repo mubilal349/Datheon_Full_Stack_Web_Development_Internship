@@ -6,6 +6,8 @@ import { Plus, Search, Pencil, Trash2, X, Package } from "lucide-react";
 
 import useProducts from "../hooks/useProducts";
 
+import AdminBackButton from "../components/admin/AdminBackButton";
+
 import {
   addAdminProduct,
   updateAdminProduct,
@@ -136,6 +138,7 @@ export default function AdminProducts() {
 
   return (
     <main className="admin-content">
+      <AdminBackButton />
       {/* Page Header */}
       <section className="admin-welcome-section">
         <div>

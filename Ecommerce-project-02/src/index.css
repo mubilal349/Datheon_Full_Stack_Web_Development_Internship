@@ -406,19 +406,23 @@ img {
 
 .hero-orbit {
   position: absolute;
-  z-index: -1;
-  border: 1px solid rgba(24, 61, 50, 0.11);
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba(91, 119, 75, 0.2);
   border-radius: 50%;
+  aspect-ratio: 1 / 1;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
 }
 
 .orbit-one {
-  width: 370px;
-  height: 370px;
+  width: 420px;
+  height: 420px;
 }
 
 .orbit-two {
-  width: 430px;
-  height: 430px;
+  width: 320px;
+  height: 320px;
 }
 
 .hero-visual-card {
@@ -5546,4 +5550,326 @@ img {
   align-items: center;
   justify-content: center;
   gap: 7px;
+}
+
+/* NOVA Hero Product Slider */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@property --spin {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+.hero-visual {
+  --ink: #263326;
+  --green: #536b46;
+  --green-dark: #3f5637;
+  --sage: #9aaa87;
+  --lime: #dce5cf;
+  --ivory: #f6f5ef;
+  --card: #ffffff;
+  --muted: #788071;
+
+  position: relative;
+  width: min(100%, 580px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  container-type: inline-size;
+  font-family: "DM Sans", sans-serif;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+/* CIRCULAR ORBIT RINGS */
+
+.hero-orbit {
+  position: absolute;
+  border-radius: 50%;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+}
+
+.orbit-one {
+  width: 76cqw;
+  height: 76cqw;
+  border: 1.5px solid rgb(83 107 70 / 0.25);
+}
+
+.orbit-two {
+  width: 96cqw;
+  height: 96cqw;
+  border: 1.5px dashed rgb(83 107 70 / 0.22);
+}
+
+/* ROTATING PRODUCT GALLERY */
+
+.hero-orbit-gallery,
+.hero-orbit-track {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-orbit-gallery {
+  z-index: 2;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.hero-orbit-track {
+  animation: nova-orbit-spin 65s linear infinite;
+  transform-origin: center;
+}
+
+.hero-visual:hover .hero-orbit-track {
+  animation-play-state: paused;
+}
+
+@keyframes nova-orbit-spin {
+  to {
+    --spin: 360deg;
+  }
+}
+
+/* PRODUCT CARDS */
+
+.orbit-product {
+  --r: 39cqw;
+  --a: calc(var(--product-angle) + var(--spin, 0deg));
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 23cqw;
+  margin: -11.5cqw 0 0 -11.5cqw;
+
+  transform: rotate(var(--a)) translateY(calc(var(--r) * -1))
+    rotate(calc(var(--a) * -1));
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  padding: 1.5cqw;
+
+  background: var(--card);
+  border: 1px solid rgb(83 107 70 / 0.09);
+  border-radius: 2.8cqw;
+
+  box-shadow:
+    0 1.5cqw 4cqw rgb(38 51 38 / 0.1),
+    0 0.3cqw 1cqw rgb(38 51 38 / 0.04);
+
+  transition:
+    scale 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.orbit-product:hover {
+  scale: 1.08;
+  z-index: 5;
+  box-shadow: 0 2cqw 5cqw rgb(38 51 38 / 0.17);
+}
+
+/* PRODUCT IMAGE */
+
+.orbit-product-image {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 2cqw;
+  background: var(--ivory);
+
+  display: grid;
+  place-items: center;
+  padding: 1.8cqw;
+  overflow: hidden;
+}
+
+.orbit-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform 0.4s ease;
+}
+
+.orbit-product:hover .orbit-product-image img {
+  transform: scale(1.08);
+}
+
+/* PRODUCT DETAILS */
+
+.orbit-product-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8cqw;
+  padding: 0 0.5cqw 0.5cqw;
+}
+
+.orbit-product-info span {
+  font-size: 1.9cqw;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--ink);
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.orbit-product-info strong {
+  font-size: 1.9cqw;
+  font-weight: 700;
+  color: var(--green-dark);
+  background: var(--lime);
+  padding: 0.5cqw 1.5cqw;
+  border-radius: 99px;
+}
+
+/* CENTER BRANDING */
+
+.hero-orbit-center {
+  position: relative;
+  z-index: 3;
+
+  width: 46cqw;
+  height: 46cqw;
+  border-radius: 50%;
+
+  background: linear-gradient(145deg, #647c55, #405638);
+
+  color: #fff;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 1.4cqw;
+
+  box-shadow:
+    0 0 0 1.5cqw var(--ivory),
+    0 2.5cqw 6cqw rgb(63 86 55 / 0.24);
+
+  pointer-events: none;
+}
+
+.hero-orbit-center > span {
+  font-size: 2.1cqw;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #e1e9d9;
+}
+
+.hero-orbit-center svg {
+  color: #dce8c9;
+}
+
+.hero-orbit-center h2 {
+  margin: 0;
+  font-family: "Manrope", sans-serif;
+  font-weight: 800;
+  font-size: 6.2cqw;
+  line-height: 1.05;
+  letter-spacing: -0.055em;
+  color: #ffffff;
+}
+
+.hero-orbit-center p {
+  margin: 0;
+  font-size: 2.2cqw;
+  color: #e5ebdf;
+  opacity: 0.9;
+}
+
+/* SWIPE HINT */
+
+.hero-orbit-hint {
+  position: absolute;
+  left: 50%;
+  bottom: -1cqw;
+  transform: translateX(-50%);
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+  gap: 1.2cqw;
+
+  padding: 1.1cqw 2.5cqw;
+  border-radius: 99px;
+
+  background: var(--green-dark);
+  color: #ffffff;
+
+  font-size: 1.9cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* TABLET */
+
+@media (max-width: 768px) {
+  .hero-visual {
+    width: min(100%, 520px);
+  }
+
+  .orbit-product {
+    --r: 38cqw;
+    width: 24cqw;
+    margin: -12cqw 0 0 -12cqw;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 480px) {
+  .hero-visual {
+    width: 100%;
+  }
+
+  .orbit-product {
+    --r: 37cqw;
+    width: 25cqw;
+    margin: -12.5cqw 0 0 -12.5cqw;
+    padding: 1.8cqw;
+  }
+
+  .orbit-product-info span {
+    display: none;
+  }
+
+  .orbit-product-info strong {
+    font-size: 2.4cqw;
+  }
+
+  .hero-orbit-center {
+    width: 45cqw;
+    height: 45cqw;
+  }
+
+  .hero-orbit-center h2 {
+    font-size: 6cqw;
+  }
+
+  .hero-orbit-center p {
+    font-size: 2.3cqw;
+  }
+
+  .hero-orbit-hint {
+    bottom: -2cqw;
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit-track {
+    animation: none;
+  }
 }

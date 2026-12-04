@@ -4,6 +4,8 @@ import { useAdmin } from "../context/AdminContext";
 import { Search, ShoppingBag, Eye, X, RefreshCw } from "lucide-react";
 import { getOrders, updateOrder } from "../utils/orderStorage";
 
+import AdminBackButton from "../components/admin/AdminBackButton";
+
 const ORDER_STATUSES = [
   "confirmed",
   "processing",
@@ -93,6 +95,8 @@ export default function AdminOrders() {
 
   return (
     <main className="admin-content">
+      <AdminBackButton />
+
       <section className="admin-welcome-section">
         <div>
           <p className="admin-eyebrow">STORE MANAGEMENT</p>

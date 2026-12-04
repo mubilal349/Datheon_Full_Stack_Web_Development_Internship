@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useAdmin } from "../context/AdminContext";
+import AdminBackButton from "../components/admin/AdminBackButton";
 
 import {
   Search,
@@ -139,6 +140,7 @@ export default function AdminInventory() {
 
   return (
     <main className="admin-content">
+      <AdminBackButton />
       <section className="admin-welcome-section">
         <div>
           <p className="admin-eyebrow">STORE MANAGEMENT</p>

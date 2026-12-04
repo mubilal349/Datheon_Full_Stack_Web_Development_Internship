@@ -11,6 +11,7 @@ import {
   Sparkles,
   Menu,
   X,
+  ArrowLeft,
 } from "lucide-react";
 
 import useProducts from "./hooks/useProducts";
@@ -257,40 +258,48 @@ function App() {
                 <div className="hero-orbit orbit-one" />
                 <div className="hero-orbit orbit-two" />
 
-                <div className="hero-visual-card">
-                  <div className="hero-visual-top">
-                    <span>THE NOVA EDIT</span>
-                    <Sparkles size={17} />
-                  </div>
+                <div className="hero-orbit-gallery">
+                  <div className="hero-orbit-track">
+                    {products?.slice(0, 6).map((product, index) => (
+                      <div
+                        className="orbit-product"
+                        key={product.id}
+                        style={{ "--product-angle": `${index * 60}deg` }}
+                      >
+                        <div className="orbit-product-image">
+                          <img
+                            src={product.image}
+                            alt={product.title}
+                            loading="lazy"
+                          />
+                        </div>
 
-                  <div className="hero-visual-center">
-                    <div className="hero-product-symbol">
-                      <PackageCheck size={55} strokeWidth={1.2} />
-                    </div>
-
-                    <span>DISCOVER MORE</span>
-
-                    <h2>
-                      Good finds.
-                      <br />
-                      Great choices.
-                    </h2>
-                  </div>
-
-                  <div className="hero-visual-bottom">
-                    <span>CURATED COLLECTION</span>
-                    <ArrowUpRight size={20} />
+                        <div className="orbit-product-info">
+                          <span>{product.title}</span>
+                          <strong>${Number(product.price).toFixed(2)}</strong>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
-                <div className="floating-label floating-label-top">
-                  <Sparkles size={15} />
-                  New discoveries
+                <div className="hero-orbit-center">
+                  <span>The Nova Edit</span>
+                  <Sparkles size={22} />
+
+                  <h2>
+                    Good finds.
+                    <br />
+                    Great choices.
+                  </h2>
+
+                  <p>Discover more. Shop smarter.</p>
                 </div>
 
-                <div className="floating-label floating-label-bottom">
-                  <ShieldCheck size={16} />
-                  Easy browsing
+                <div className="hero-orbit-hint">
+                  <ArrowLeft size={14} />
+                  Hover to pause
+                  <ArrowRight size={14} />
                 </div>
               </div>
             </section>

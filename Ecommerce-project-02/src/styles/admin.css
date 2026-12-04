@@ -2501,3 +2501,36 @@
     align-items: flex-start;
   }
 }
+
+/* =================================
+   BACK TO DASHBOARD BUTTON
+================================= */
+
+.admin-back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-bottom: 22px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid var(--admin-border);
+  border-radius: 8px;
+  background: var(--admin-card);
+  color: var(--admin-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.admin-back-button:hover {
+  background: var(--admin-green);
+  color: white;
+  border-color: var(--admin-green);
+  transform: translateX(-3px);
+}
+
+.admin-back-button svg {
+  flex-shrink: 0;
+}
