@@ -8,6 +8,8 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Menu,
+  X,
 } from "lucide-react";
 
 import useProducts from "./hooks/useProducts";
@@ -32,6 +34,12 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOption, setSortOption] = useState("featured");
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  function closeMobileMenu() {
+    setMobileMenuOpen(false);
+  }
 
   // Filter and sort products
   const filteredProducts = useMemo(() => {
@@ -65,33 +73,76 @@ function App() {
       </div>
 
       {/* NAVIGATION */}
-      <header className="store-header">
-        <a href="#home" className="store-logo">
+
+      {/* RESPONSIVE NAVIGATION */}
+      <header className={`store-header ${mobileMenuOpen ? "menu-open" : ""}`}>
+        {/* LOGO */}
+        <a href="#home" className="store-logo" onClick={closeMobileMenu}>
           <span className="store-logo-icon">N</span>
+
           <span>
             NOVA<span className="logo-accent">.</span>
           </span>
         </a>
 
-        <nav className="main-navigation">
-          <a className="nav-active" href="#home">
+        {/* NAVIGATION LINKS */}
+        <nav
+          className={`main-navigation ${
+            mobileMenuOpen ? "mobile-navigation-open" : ""
+          }`}
+          id="primary-navigation"
+          aria-label="Main navigation"
+        >
+          <a className="nav-active" href="#home" onClick={closeMobileMenu}>
             Home
           </a>
 
-          <a href="#products">Shop</a>
+          <a href="#products" onClick={closeMobileMenu}>
+            Shop
+          </a>
 
-          <a href="#benefits">Why Nova</a>
+          <a href="#benefits" onClick={closeMobileMenu}>
+            Why Nova
+          </a>
+
+          {/* Mobile Shopping CTA */}
+          <a
+            href="#products"
+            className="mobile-nav-shop-link"
+            onClick={closeMobileMenu}
+          >
+            Explore Store
+            <ArrowUpRight size={16} />
+          </a>
         </nav>
 
+        {/* HEADER ACTIONS */}
         <div className="store-header-actions">
+          {/* Shopping Cart */}
           <CartButton />
 
+          {/* Dark / Light Theme */}
           <ThemeToggle />
 
+          {/* Desktop CTA */}
           <a href="#products" className="header-shop-button">
             Explore Store
             <ArrowUpRight size={16} />
           </a>
+
+          {/* Mobile Hamburger */}
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            onClick={() => setMobileMenuOpen((current) => !current)}
+            aria-label={
+              mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"
+            }
+            aria-expanded={mobileMenuOpen}
+            aria-controls="primary-navigation"
+          >
+            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </div>
       </header>
 
@@ -328,9 +379,6 @@ function App() {
 
       {/* GLOBAL SHOPPING CART */}
       <CartDrawer />
-
-      {/* GLOBAL BACK TO TOP */}
-      <BackToTop />
 
       {/* Global Back To Top */}
       <BackToTop />
