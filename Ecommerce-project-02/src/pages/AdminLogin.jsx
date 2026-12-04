@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LockKeyhole, Mail, Eye, EyeOff, Sun, Moon } from "lucide-react";
+import {
+  LockKeyhole,
+  Mail,
+  Eye,
+  EyeOff,
+  Sun,
+  Moon,
+  ShieldCheck,
+  ArrowRight,
+} from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { useAdmin } from "../context/AdminContext";
 
