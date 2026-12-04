@@ -4,11 +4,18 @@ import {
   MapPin,
   CalendarDays,
   ArrowRight,
+  FileText,
 } from "lucide-react";
 
 import { formatCurrency } from "../../utils/formatCurrency";
 
-export default function OrderConfirmation({ order, onContinueShopping }) {
+import { generateOrderInvoice } from "../../utils/generateOrderInvoice";
+
+export default function OrderConfirmation({
+  order,
+  onContinueShopping,
+  onViewOrders,
+}) {
   if (!order) return null;
 
   const orderDate = new Date(order.createdAt);
@@ -28,7 +35,6 @@ export default function OrderConfirmation({ order, onContinueShopping }) {
         aria-modal="true"
         aria-labelledby="confirmation-title"
       >
-        {/* SUCCESS ICON */}
         <div className="order-success-icon">
           <CheckCircle2 size={48} />
         </div>
@@ -42,13 +48,11 @@ export default function OrderConfirmation({ order, onContinueShopping }) {
           details.
         </p>
 
-        {/* ORDER NUMBER */}
         <div className="order-number-box">
           <span>ORDER NUMBER</span>
           <strong>{order.id}</strong>
         </div>
 
-        {/* ORDER DETAILS */}
         <div className="order-confirmation-details">
           <div>
             <CalendarDays size={17} />
@@ -76,7 +80,6 @@ export default function OrderConfirmation({ order, onContinueShopping }) {
 
             <span>
               <small>Delivery Address</small>
-
               <strong>
                 {order.customer.address}, {order.customer.city},{" "}
                 {order.customer.postalCode}
@@ -85,7 +88,6 @@ export default function OrderConfirmation({ order, onContinueShopping }) {
           </div>
         </div>
 
-        {/* PRODUCT SUMMARY */}
         <div className="order-confirmation-products">
           <h3>Order Items</h3>
 
@@ -103,9 +105,9 @@ export default function OrderConfirmation({ order, onContinueShopping }) {
           ))}
         </div>
 
-        {/* FINAL TOTAL */}
         <div className="order-confirmation-total">
-          <span>Total Paid / Payable</span>
+          <span>Total Payable</span>
+
           <strong>{formatCurrency(order.totals.total)}</strong>
         </div>
 
@@ -115,14 +117,35 @@ export default function OrderConfirmation({ order, onContinueShopping }) {
           <small>{order.paymentStatus}</small>
         </div>
 
+        {/* INVOICE */}
         <button
           type="button"
-          className="order-continue-button"
-          onClick={onContinueShopping}
+          className="order-invoice-download-button"
+          onClick={() => generateOrderInvoice(order)}
         >
-          Continue Shopping
-          <ArrowRight size={17} />
+          <FileText size={16} />
+          Download / Print Invoice
         </button>
+
+        {/* ORDER ACTIONS */}
+        <div className="order-confirmation-actions">
+          <button
+            type="button"
+            className="order-view-history-button"
+            onClick={onViewOrders}
+          >
+            View My Orders
+            <ArrowRight size={16} />
+          </button>
+
+          <button
+            type="button"
+            className="order-continue-button"
+            onClick={onContinueShopping}
+          >
+            Continue Shopping
+          </button>
+        </div>
 
         <p className="order-demo-note">
           This is a demonstration order. No real payment or shipping service has

@@ -10,7 +10,7 @@ import CartSummary from "./CartSummary";
 import CheckoutModal from "../checkout/CheckoutModal";
 import OrderConfirmation from "../checkout/OrderConfirmation";
 
-export default function CartDrawer() {
+export default function CartDrawer({ onViewOrders }) {
   const { cartItems, totalItems, isCartOpen, closeCart, clearCart } = useCart();
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -59,6 +59,11 @@ export default function CartDrawer() {
   // Finish confirmation and return to storefront.
   function handleContinueShopping() {
     setPlacedOrder(null);
+  }
+  // handleViewOrders
+  function handleViewOrders() {
+    setPlacedOrder(null);
+    onViewOrders?.();
   }
 
   return (
@@ -163,6 +168,7 @@ export default function CartDrawer() {
         <OrderConfirmation
           order={placedOrder}
           onContinueShopping={handleContinueShopping}
+          onViewOrders={handleViewOrders}
         />
       )}
     </>

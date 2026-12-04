@@ -25,6 +25,8 @@ import BackToTop from "./components/BackToTop";
 import CartButton from "./components/cart/CartButton";
 import CartDrawer from "./components/cart/CartDrawer";
 
+import OrderHistory from "./components/orders/OrderHistory";
+
 import { filterAndSortProducts } from "./utils/productHelpers";
 
 function App() {
@@ -36,6 +38,8 @@ function App() {
   const [sortOption, setSortOption] = useState("featured");
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [activePage, setActivePage] = useState("shop");
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);
@@ -93,17 +97,49 @@ function App() {
           id="primary-navigation"
           aria-label="Main navigation"
         >
-          <a className="nav-active" href="#home" onClick={closeMobileMenu}>
+          <a
+            className="nav-active"
+            href="#home"
+            onClick={() => {
+              setActivePage("shop");
+              closeMobileMenu();
+            }}
+          >
             Home
           </a>
 
-          <a href="#products" onClick={closeMobileMenu}>
+          <a
+            href="#products"
+            onClick={() => {
+              setActivePage("shop");
+              closeMobileMenu();
+            }}
+          >
             Shop
           </a>
 
-          <a href="#benefits" onClick={closeMobileMenu}>
+          <a
+            href="#benefits"
+            onClick={() => {
+              setActivePage("shop");
+              closeMobileMenu();
+            }}
+          >
             Why Nova
           </a>
+
+          <button
+            type="button"
+            className={`nav-page-button ${
+              activePage === "orders" ? "nav-active" : ""
+            }`}
+            onClick={() => {
+              setActivePage("orders");
+              closeMobileMenu();
+            }}
+          >
+            My Orders
+          </button>
 
           {/* Mobile Shopping CTA */}
           <a
@@ -147,220 +183,230 @@ function App() {
       </header>
 
       <main>
-        {/* HERO SECTION */}
-        <section className="hero-section" id="home">
-          <div className="hero-content">
-            <div className="hero-eyebrow">
-              <span className="hero-eyebrow-dot" />
-              YOUR EVERYDAY SHOPPING DESTINATION
-            </div>
-
-            <h1>
-              Find your
-              <br />
-              next <span>favorite.</span>
-            </h1>
-
-            <p className="hero-description">
-              Explore a thoughtfully selected collection of everyday essentials,
-              modern accessories, and products worth discovering.
-            </p>
-
-            <div className="hero-actions">
-              <a href="#products" className="hero-primary-button">
-                Explore Collection
-                <ArrowRight size={18} />
-              </a>
-
-              <span className="hero-product-count">
-                {loading
-                  ? "Discovering products..."
-                  : error
-                    ? "Catalog unavailable"
-                    : `${products.length} Products`}
-              </span>
-            </div>
-
-            <div className="hero-social-proof">
-              <div className="hero-avatar-stack">
-                <span>N</span>
-                <span>S</span>
-                <span>A</span>
-              </div>
-
-              <div>
-                <strong>Simple. Modern. Convenient.</strong>
-                <span>A better way to explore products.</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="hero-visual">
-            <div className="hero-orbit orbit-one" />
-            <div className="hero-orbit orbit-two" />
-
-            <div className="hero-visual-card">
-              <div className="hero-visual-top">
-                <span>THE NOVA EDIT</span>
-                <Sparkles size={17} />
-              </div>
-
-              <div className="hero-visual-center">
-                <div className="hero-product-symbol">
-                  <PackageCheck size={55} strokeWidth={1.2} />
+        {activePage === "orders" ? (
+          <OrderHistory onBackToShop={() => setActivePage("shop")} />
+        ) : (
+          <>
+            {/* HERO SECTION */}
+            <section className="hero-section" id="home">
+              <div className="hero-content">
+                <div className="hero-eyebrow">
+                  <span className="hero-eyebrow-dot" />
+                  YOUR EVERYDAY SHOPPING DESTINATION
                 </div>
 
-                <span>DISCOVER MORE</span>
-
-                <h2>
-                  Good finds.
+                <h1>
+                  Find your
                   <br />
-                  Great choices.
-                </h2>
+                  next <span>favorite.</span>
+                </h1>
+
+                <p className="hero-description">
+                  Explore a thoughtfully selected collection of everyday
+                  essentials, modern accessories, and products worth
+                  discovering.
+                </p>
+
+                <div className="hero-actions">
+                  <a href="#products" className="hero-primary-button">
+                    Explore Collection
+                    <ArrowRight size={18} />
+                  </a>
+
+                  <span className="hero-product-count">
+                    {loading
+                      ? "Discovering products..."
+                      : error
+                        ? "Catalog unavailable"
+                        : `${products.length} Products`}
+                  </span>
+                </div>
+
+                <div className="hero-social-proof">
+                  <div className="hero-avatar-stack">
+                    <span>N</span>
+                    <span>S</span>
+                    <span>A</span>
+                  </div>
+
+                  <div>
+                    <strong>Simple. Modern. Convenient.</strong>
+                    <span>A better way to explore products.</span>
+                  </div>
+                </div>
               </div>
 
-              <div className="hero-visual-bottom">
-                <span>CURATED COLLECTION</span>
-                <ArrowUpRight size={20} />
+              <div className="hero-visual">
+                <div className="hero-orbit orbit-one" />
+                <div className="hero-orbit orbit-two" />
+
+                <div className="hero-visual-card">
+                  <div className="hero-visual-top">
+                    <span>THE NOVA EDIT</span>
+                    <Sparkles size={17} />
+                  </div>
+
+                  <div className="hero-visual-center">
+                    <div className="hero-product-symbol">
+                      <PackageCheck size={55} strokeWidth={1.2} />
+                    </div>
+
+                    <span>DISCOVER MORE</span>
+
+                    <h2>
+                      Good finds.
+                      <br />
+                      Great choices.
+                    </h2>
+                  </div>
+
+                  <div className="hero-visual-bottom">
+                    <span>CURATED COLLECTION</span>
+                    <ArrowUpRight size={20} />
+                  </div>
+                </div>
+
+                <div className="floating-label floating-label-top">
+                  <Sparkles size={15} />
+                  New discoveries
+                </div>
+
+                <div className="floating-label floating-label-bottom">
+                  <ShieldCheck size={16} />
+                  Easy browsing
+                </div>
               </div>
-            </div>
+            </section>
 
-            <div className="floating-label floating-label-top">
-              <Sparkles size={15} />
-              New discoveries
-            </div>
+            {/* FEATURES */}
+            <section className="benefits-section" id="benefits">
+              <article className="benefit-item">
+                <div className="benefit-icon">
+                  <PackageCheck size={21} />
+                </div>
 
-            <div className="floating-label floating-label-bottom">
-              <ShieldCheck size={16} />
-              Easy browsing
-            </div>
-          </div>
-        </section>
+                <div>
+                  <strong>Curated Products</strong>
+                  <span>Explore a variety of products.</span>
+                </div>
+              </article>
 
-        {/* FEATURES */}
-        <section className="benefits-section" id="benefits">
-          <article className="benefit-item">
-            <div className="benefit-icon">
-              <PackageCheck size={21} />
-            </div>
+              <article className="benefit-item">
+                <div className="benefit-icon">
+                  <ShieldCheck size={21} />
+                </div>
 
-            <div>
-              <strong>Curated Products</strong>
-              <span>Explore a variety of products.</span>
-            </div>
-          </article>
+                <div>
+                  <strong>Simple Experience</strong>
+                  <span>Easy and convenient browsing.</span>
+                </div>
+              </article>
 
-          <article className="benefit-item">
-            <div className="benefit-icon">
-              <ShieldCheck size={21} />
-            </div>
+              <article className="benefit-item">
+                <div className="benefit-icon">
+                  <Headphones size={21} />
+                </div>
 
-            <div>
-              <strong>Simple Experience</strong>
-              <span>Easy and convenient browsing.</span>
-            </div>
-          </article>
+                <div>
+                  <strong>Customer Focused</strong>
+                  <span>Designed around your needs.</span>
+                </div>
+              </article>
+            </section>
 
-          <article className="benefit-item">
-            <div className="benefit-icon">
-              <Headphones size={21} />
-            </div>
+            {/* PRODUCT CATALOG */}
+            <section className="products-section" id="products">
+              <div className="products-heading">
+                <div>
+                  <p className="section-eyebrow">OUR COLLECTION</p>
 
-            <div>
-              <strong>Customer Focused</strong>
-              <span>Designed around your needs.</span>
-            </div>
-          </article>
-        </section>
+                  <h2>
+                    Explore our <span>products.</span>
+                  </h2>
 
-        {/* PRODUCT CATALOG */}
-        <section className="products-section" id="products">
-          <div className="products-heading">
-            <div>
-              <p className="section-eyebrow">OUR COLLECTION</p>
+                  <p className="section-description">
+                    Find something that fits your style and everyday needs.
+                  </p>
+                </div>
 
-              <h2>
-                Explore our <span>products.</span>
-              </h2>
+                <div className="catalog-count">
+                  <span className="catalog-status-dot" />
 
-              <p className="section-description">
-                Find something that fits your style and everyday needs.
-              </p>
-            </div>
+                  {loading
+                    ? "Loading catalog"
+                    : error
+                      ? "Catalog unavailable"
+                      : `${filteredProducts.length} of ${products.length} products`}
+                </div>
+              </div>
 
-            <div className="catalog-count">
-              <span className="catalog-status-dot" />
+              <div className="catalog-divider" />
 
-              {loading
-                ? "Loading catalog"
-                : error
-                  ? "Catalog unavailable"
-                  : `${filteredProducts.length} of ${products.length} products`}
-            </div>
-          </div>
+              {/* SEARCH AND SORT */}
+              <div className="catalog-controls">
+                <SearchBar
+                  value={searchTerm}
+                  onChange={setSearchTerm}
+                  placeholder="Search by product name or description..."
+                />
 
-          <div className="catalog-divider" />
+                <ProductSort
+                  sortOption={sortOption}
+                  onSortChange={setSortOption}
+                />
+              </div>
 
-          {/* SEARCH AND SORT */}
-          <div className="catalog-controls">
-            <SearchBar
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="Search by product name or description..."
-            />
+              {/* CATEGORY FILTER */}
+              <div className="catalog-filter-heading">
+                <div>
+                  <h3>Browse by category</h3>
+                  <p>Find products that match your interests.</p>
+                </div>
+              </div>
 
-            <ProductSort sortOption={sortOption} onSortChange={setSortOption} />
-          </div>
+              <CategoryFilter
+                products={products}
+                selectedCategory={selectedCategory}
+                onCategoryChange={setSelectedCategory}
+              />
 
-          {/* CATEGORY FILTER */}
-          <div className="catalog-filter-heading">
-            <div>
-              <h3>Browse by category</h3>
-              <p>Find products that match your interests.</p>
-            </div>
-          </div>
+              {/* PRODUCT GRID HEADING */}
+              <div className="product-grid-heading">
+                <span>
+                  {selectedCategory === "all"
+                    ? "ALL PRODUCTS"
+                    : selectedCategory.toUpperCase()}
+                </span>
 
-          <CategoryFilter
-            products={products}
-            selectedCategory={selectedCategory}
-            onCategoryChange={setSelectedCategory}
-          />
+                <span>{filteredProducts.length} RESULTS</span>
+              </div>
 
-          {/* PRODUCT GRID HEADING */}
-          <div className="product-grid-heading">
-            <span>
-              {selectedCategory === "all"
-                ? "ALL PRODUCTS"
-                : selectedCategory.toUpperCase()}
-            </span>
+              {/* PRODUCT RESULTS */}
+              <ProductGrid
+                products={filteredProducts}
+                loading={loading}
+                error={error}
+                onRetry={refetch}
+                emptyTitle="No matching products"
+                emptyDescription="Try a different search term or select another category."
+              />
 
-            <span>{filteredProducts.length} RESULTS</span>
-          </div>
-
-          {/* PRODUCT RESULTS */}
-          <ProductGrid
-            products={filteredProducts}
-            loading={loading}
-            error={error}
-            onRetry={refetch}
-            emptyTitle="No matching products"
-            emptyDescription="Try a different search term or select another category."
-          />
-
-          {/* CLEAR FILTERS */}
-          {!loading && !error && hasActiveFilters && (
-            <div className="clear-filters-wrapper">
-              <button
-                type="button"
-                className="clear-filters-button"
-                onClick={handleClearFilters}
-              >
-                <Search size={15} />
-                Clear search and filters
-              </button>
-            </div>
-          )}
-        </section>
+              {/* CLEAR FILTERS */}
+              {!loading && !error && hasActiveFilters && (
+                <div className="clear-filters-wrapper">
+                  <button
+                    type="button"
+                    className="clear-filters-button"
+                    onClick={handleClearFilters}
+                  >
+                    <Search size={15} />
+                    Clear search and filters
+                  </button>
+                </div>
+              )}
+            </section>
+          </>
+        )}
       </main>
 
       {/* FOOTER */}
@@ -378,7 +424,7 @@ function App() {
       </footer>
 
       {/* GLOBAL SHOPPING CART */}
-      <CartDrawer />
+      <CartDrawer onViewOrders={() => setActivePage("orders")} />
 
       {/* Global Back To Top */}
       <BackToTop />
