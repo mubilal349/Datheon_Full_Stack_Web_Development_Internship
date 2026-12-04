@@ -32,6 +32,8 @@ import OrderHistory from "./components/orders/OrderHistory";
 
 import { filterAndSortProducts } from "./utils/productHelpers";
 
+import WhyNova from "./pages/WhyNova";
+
 function App() {
   const { products, loading, error, refetch } = useProducts();
 
@@ -86,7 +88,14 @@ function App() {
       {/* RESPONSIVE NAVIGATION */}
       <header className={`store-header ${mobileMenuOpen ? "menu-open" : ""}`}>
         {/* LOGO */}
-        <a href="#home" className="store-logo" onClick={closeMobileMenu}>
+        <a
+          href="#home"
+          className="store-logo"
+          onClick={() => {
+            setActivePage("shop");
+            closeMobileMenu();
+          }}
+        >
           <img
             src="/NOVA Market logo.png"
             alt="NOVA icon"
@@ -128,13 +137,14 @@ function App() {
           </a>
 
           <a
-            href="#benefits"
-            onClick={() => {
-              setActivePage("shop");
+            href="/why-nova"
+            onClick={(event) => {
+              event.preventDefault();
+              setActivePage("why-nova");
               closeMobileMenu();
             }}
           >
-            Why Nova
+            Why NOVA
           </a>
 
           <button
@@ -204,8 +214,14 @@ function App() {
       </header>
 
       <main>
-        {activePage === "orders" ? (
-          <OrderHistory onBackToShop={() => setActivePage("shop")} />
+        {activePage === "why-nova" ? (
+          <WhyNova
+            products={products}
+            setActivePage={setActivePage}
+            closeMobileMenu={closeMobileMenu}
+          />
+        ) : activePage === "orders" ? (
+          <OrderHistory />
         ) : (
           <>
             {/* HERO SECTION */}
@@ -509,7 +525,14 @@ function App() {
 
       {/* FOOTER */}
       <footer className="store-footer">
-        <a href="#home" className="store-logo" onClick={closeMobileMenu}>
+        <a
+          href="#home"
+          className="store-logo"
+          onClick={() => {
+            setActivePage("shop");
+            closeMobileMenu();
+          }}
+        >
           <img
             src="/NOVA Market logo.png"
             alt="NOVA icon"

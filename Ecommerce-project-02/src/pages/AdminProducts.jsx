@@ -5,7 +5,6 @@ import { useAdmin } from "../context/AdminContext";
 import { Plus, Search, Pencil, Trash2, X, Package } from "lucide-react";
 
 import useProducts from "../hooks/useProducts";
-
 import AdminBackButton from "../components/admin/AdminBackButton";
 
 import {
@@ -20,25 +19,19 @@ const EMPTY_FORM = {
   category: "",
   description: "",
   image: "",
+  rating: "0",
+  reviewCount: "0",
 };
 
 export default function AdminProducts() {
-  // Admin authentication
   const { isAdminLoggedIn } = useAdmin();
 
-  // Product data
   const { products, loading, error } = useProducts();
 
-  // Component state
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
-
-  // Redirect unauthorized users
-  if (!isAdminLoggedIn) {
-    return <Navigate to="/admin/login" replace />;
-  }
 
   // Search and filter products
   const filteredProducts = useMemo(() => {
@@ -48,6 +41,11 @@ export default function AdminProducts() {
       `${product.title} ${product.category}`.toLowerCase().includes(query),
     );
   }, [products, search]);
+
+  // Authentication check after all hooks
+  if (!isAdminLoggedIn) {
+    return <Navigate to="/admin/login" replace />;
+  }
 
   // Open add product form
   function openAddForm() {
@@ -66,12 +64,14 @@ export default function AdminProducts() {
       category: product.category || "",
       description: product.description || "",
       image: product.image || "",
+      rating: String(product.rating?.rate ?? 0),
+      reviewCount: String(product.rating?.count ?? 0),
     });
 
     setShowForm(true);
   }
 
-  // Handle form input changes
+  // Handle form changes
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -92,27 +92,39 @@ export default function AdminProducts() {
   function handleSubmit(event) {
     event.preventDefault();
 
+    const ratingValue = Number(form.rating);
+    const reviewCountValue = Number(form.reviewCount);
+    const priceValue = Number(form.price);
+
     const productData = {
       title: form.title.trim(),
-      price: Number(form.price),
+      price: priceValue,
       category: form.category.trim(),
       description: form.description.trim(),
       image: form.image.trim(),
       rating: {
-        rate: 0,
-        count: 0,
+        rate: ratingValue,
+        count: reviewCountValue,
       },
     };
 
+    // Validate product information
     if (
       !productData.title ||
       !productData.category ||
       !productData.description ||
       !productData.image ||
-      !Number.isFinite(productData.price) ||
-      productData.price < 0
+      !Number.isFinite(priceValue) ||
+      priceValue < 0 ||
+      !Number.isFinite(ratingValue) ||
+      ratingValue < 0 ||
+      ratingValue > 5 ||
+      !Number.isInteger(reviewCountValue) ||
+      reviewCountValue < 0
     ) {
-      alert("Please enter valid product information.");
+      alert(
+        "Please enter valid product information. Rating must be between 0 and 5, and reviews must be a non-negative whole number.",
+      );
       return;
     }
 
@@ -139,13 +151,12 @@ export default function AdminProducts() {
   return (
     <main className="admin-content">
       <AdminBackButton />
+
       {/* Page Header */}
       <section className="admin-welcome-section">
         <div>
           <p className="admin-eyebrow">STORE MANAGEMENT</p>
-
           <h1>Products</h1>
-
           <p>Manage your NOVA MARKET product catalog.</p>
         </div>
 
@@ -164,7 +175,6 @@ export default function AdminProducts() {
         <div className="admin-panel-heading">
           <div>
             <h2>All Products</h2>
-
             <p>{products.length} products in your catalog</p>
           </div>
 
@@ -181,21 +191,17 @@ export default function AdminProducts() {
           </div>
         </div>
 
-        {/* Loading State */}
+        {/* Loading and Error States */}
         {loading ? (
           <div className="admin-empty-state">Loading products...</div>
         ) : error ? (
-          /* Error State */
           <div className="admin-empty-state">
             <p>{error}</p>
           </div>
         ) : filteredProducts.length === 0 ? (
-          /* Empty State */
           <div className="admin-empty-state">
             <Package size={34} />
-
             <h3>No products found</h3>
-
             <p>Try another search or add a new product.</p>
           </div>
         ) : (
@@ -207,6 +213,8 @@ export default function AdminProducts() {
                   <th>Product</th>
                   <th>Category</th>
                   <th>Price</th>
+                  <th>Rating</th>
+                  <th>Reviews</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -217,7 +225,6 @@ export default function AdminProducts() {
                     <td>
                       <div className="admin-product-cell">
                         <img src={product.image} alt={product.title} />
-
                         <strong>{product.title}</strong>
                       </div>
                     </td>
@@ -229,8 +236,15 @@ export default function AdminProducts() {
                     </td>
 
                     <td>
+                      <span className="admin-product-rating">
+                        ⭐ {Number(product.rating?.rate ?? 0).toFixed(1)}
+                      </span>
+                    </td>
+
+                    <td>{product.rating?.count ?? 0}</td>
+
+                    <td>
                       <div className="admin-product-actions">
-                        {/* Edit */}
                         <button
                           type="button"
                           className="admin-icon-button"
@@ -240,7 +254,6 @@ export default function AdminProducts() {
                           <Pencil size={17} />
                         </button>
 
-                        {/* Delete */}
                         <button
                           type="button"
                           className="admin-icon-button danger"
@@ -346,6 +359,40 @@ export default function AdminProducts() {
                   required
                 />
               </label>
+
+              {/* Rating and Reviews */}
+              <div className="admin-form-row">
+                <label>
+                  Product Rating (0–5)
+                  <input
+                    name="rating"
+                    type="number"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value={form.rating}
+                    onChange={handleChange}
+                    placeholder="4.5"
+                    required
+                  />
+                  <small>Enter a rating between 0 and 5.</small>
+                </label>
+
+                <label>
+                  Review Count
+                  <input
+                    name="reviewCount"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.reviewCount}
+                    onChange={handleChange}
+                    placeholder="100"
+                    required
+                  />
+                  <small>Enter the number of reviews.</small>
+                </label>
+              </div>
 
               <label>
                 Description

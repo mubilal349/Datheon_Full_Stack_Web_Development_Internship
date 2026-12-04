@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { mergeAdminProducts } from "../utils/adminProductStorage";
+
 const PRODUCTS_API = "https://fakestoreapi.com/products";
 
 export default function useProducts() {
@@ -13,6 +15,7 @@ export default function useProducts() {
     setRequestKey((current) => current + 1);
   }, []);
 
+  // Fetch API products and merge admin-created products.
   useEffect(() => {
     const controller = new AbortController();
 
@@ -41,11 +44,17 @@ export default function useProducts() {
           throw new Error("Invalid product data received from API.");
         }
 
-        setProducts(data);
+        // Combine FakeStoreAPI products with admin products.
+        const mergedProducts = mergeAdminProducts(data);
+
+        setProducts(mergedProducts);
       } catch (err) {
         if (err.name === "AbortError") return;
 
         console.error("Product API error:", err);
+
+        // Still show admin-created products if the API fails.
+        setProducts(mergeAdminProducts([]));
 
         setError(err.message || "Something went wrong while loading products.");
       } finally {
@@ -61,6 +70,22 @@ export default function useProducts() {
       controller.abort();
     };
   }, [requestKey]);
+
+  // Refresh products when admin adds, updates, or deletes a product.
+  useEffect(() => {
+    const handleProductsUpdated = () => {
+      refetch();
+    };
+
+    window.addEventListener("nova-products-updated", handleProductsUpdated);
+
+    return () => {
+      window.removeEventListener(
+        "nova-products-updated",
+        handleProductsUpdated,
+      );
+    };
+  }, [refetch]);
 
   return {
     products,

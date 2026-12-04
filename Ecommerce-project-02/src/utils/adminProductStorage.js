@@ -22,35 +22,39 @@ function readStorage() {
 }
 
 function writeStorage(data) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  window.dispatchEvent(new Event("nova-products-updated"));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+    window.dispatchEvent(new Event("nova-products-updated"));
+  } catch (error) {
+    console.error("Unable to save admin products:", error);
+  }
 }
 
-export function mergeAdminProducts(apiProducts) {
+export function mergeAdminProducts(apiProducts = []) {
   const data = readStorage();
 
-  const deletedIds = new Set(data.deleted);
+  const deletedIds = new Set(data.deleted.map(String));
+
   const updatedMap = new Map(
     data.updated.map((product) => [String(product.id), product]),
   );
 
-  const merged = apiProducts
+  // Merge API products with admin updates.
+  const mergedApiProducts = apiProducts
     .filter((product) => !deletedIds.has(String(product.id)))
     .map((product) => ({
       ...product,
       ...(updatedMap.get(String(product.id)) || {}),
     }));
 
-  const existingIds = new Set(merged.map((product) => String(product.id)));
-
+  // Include products created through the admin dashboard.
   const addedProducts = data.added.filter(
     (product) => !deletedIds.has(String(product.id)),
   );
 
-  return [
-    ...addedProducts,
-    ...merged.filter((product) => !existingIds.has(String(product.id))),
-  ];
+  // Return admin products and API products together.
+  return [...addedProducts, ...mergedApiProducts];
 }
 
 export function addAdminProduct(product) {
@@ -94,7 +98,10 @@ export function updateAdminProduct(productId, updates) {
         id: data.updated[updatedIndex].id,
       };
     } else {
-      data.updated.push({ id: productId, ...updates });
+      data.updated.push({
+        id: productId,
+        ...updates,
+      });
     }
   }
 
