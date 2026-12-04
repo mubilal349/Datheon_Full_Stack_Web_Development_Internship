@@ -14,6 +14,7 @@ import AdminHeader from "../components/admin/AdminHeader";
 import StatCard from "../components/admin/StatCard";
 import { useAdmin } from "../context/AdminContext";
 import { getOrders } from "../utils/orderStorage";
+import SalesChart from "../components/admin/SalesChart";
 
 export default function AdminDashboard() {
   const { isAdminLoggedIn } = useAdmin();
@@ -265,6 +266,8 @@ export default function AdminDashboard() {
                 })}
               </div>
             </div>
+
+            <SalesChart />
           </section>
 
           {/* DEMO NOTICE */}
