@@ -7,6 +7,7 @@ import {
   PackageCheck,
   Search,
   ShieldCheck,
+  ShieldUser,
   Sparkles,
   Menu,
   X,
@@ -143,6 +144,18 @@ function App() {
             }}
           >
             My Orders
+          </button>
+
+          <button
+            type="button"
+            className="nav-page-button"
+            onClick={() => {
+              window.location.href = "/admin/login";
+              closeMobileMenu();
+            }}
+          >
+            <ShieldUser size={17} />
+            Admin Login
           </button>
 
           {/* Mobile Shopping CTA */}

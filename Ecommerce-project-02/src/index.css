@@ -5539,3 +5539,11 @@ img {
     flex-direction: column;
   }
 }
+
+/* admin login button styling */
+.nav-page-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
