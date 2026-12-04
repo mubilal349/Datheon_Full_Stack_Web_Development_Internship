@@ -12,6 +12,7 @@ import {
   Menu,
   X,
   ArrowLeft,
+  Star,
 } from "lucide-react";
 
 import useProducts from "./hooks/useProducts";
@@ -42,6 +43,8 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [activePage, setActivePage] = useState("shop");
+
+  const [selectedHeroProduct, setSelectedHeroProduct] = useState(null);
 
   function closeMobileMenu() {
     setMobileMenuOpen(false);
@@ -261,10 +264,15 @@ function App() {
                 <div className="hero-orbit-gallery">
                   <div className="hero-orbit-track">
                     {products?.slice(0, 6).map((product, index) => (
-                      <div
+                      <button
+                        type="button"
                         className="orbit-product"
                         key={product.id}
-                        style={{ "--product-angle": `${index * 60}deg` }}
+                        style={{
+                          "--product-angle": `${index * 60}deg`,
+                        }}
+                        onClick={() => setSelectedHeroProduct(product)}
+                        aria-label={`View details for ${product.title}`}
                       >
                         <div className="orbit-product-image">
                           <img
@@ -278,7 +286,7 @@ function App() {
                           <span>{product.title}</span>
                           <strong>${Number(product.price).toFixed(2)}</strong>
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -302,6 +310,70 @@ function App() {
                   <ArrowRight size={14} />
                 </div>
               </div>
+              {selectedHeroProduct && (
+                <div
+                  className="nova-product-overlay"
+                  onClick={() => setSelectedHeroProduct(null)}
+                >
+                  <div
+                    className="nova-product-modal"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      className="nova-product-close"
+                      onClick={() => setSelectedHeroProduct(null)}
+                      aria-label="Close product details"
+                    >
+                      <X size={21} />
+                    </button>
+
+                    <div className="nova-product-modal-image">
+                      <img
+                        src={selectedHeroProduct.image}
+                        alt={selectedHeroProduct.title}
+                      />
+                    </div>
+
+                    <div className="nova-product-modal-content">
+                      <span className="nova-product-category">
+                        {selectedHeroProduct.category}
+                      </span>
+
+                      <h2>{selectedHeroProduct.title}</h2>
+
+                      <div className="nova-product-rating">
+                        <Star size={17} fill="currentColor" />
+                        <strong>
+                          {selectedHeroProduct.rating?.rate ?? "N/A"}
+                        </strong>
+
+                        <span>
+                          ({selectedHeroProduct.rating?.count ?? 0} reviews)
+                        </span>
+                      </div>
+
+                      <h3 className="nova-product-modal-price">
+                        ${Number(selectedHeroProduct.price).toFixed(2)}
+                      </h3>
+
+                      <div className="nova-product-description">
+                        <h4>Product Description</h4>
+                        <p>{selectedHeroProduct.description}</p>
+                      </div>
+
+                      <button
+                        type="button"
+                        className="nova-product-modal-button"
+                        onClick={() => setSelectedHeroProduct(null)}
+                      >
+                        Continue Exploring
+                        <ArrowRight size={17} />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </section>
 
             {/* FEATURES */}
