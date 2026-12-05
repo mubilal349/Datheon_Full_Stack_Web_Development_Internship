@@ -1,3 +1,11 @@
+<img width="1920" height="6508" alt="image" src="https://github.com/user-attachments/assets/a13415de-6a59-4c09-9e50-b1d38c90e879" />
+
+# Admin Dashboard
+
+<img width="1920" height="1990" alt="image" src="https://github.com/user-attachments/assets/20fd192e-785e-49dc-95fe-7b400f4a11b7" />
+
+
+
 # NOVA MARKET 🛍️
 
 ### Discover More. Shop Smarter.
